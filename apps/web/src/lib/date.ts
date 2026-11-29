@@ -19,7 +19,7 @@ export function formatDeadline(dueDate: nullDate) {
   }
 
   if (daysRemaining === 0) {
-    return 'Due today';
+    return 'Due Today';
   }
 
   if (daysRemaining === 1) {

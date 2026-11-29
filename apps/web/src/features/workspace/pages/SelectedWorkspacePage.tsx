@@ -84,9 +84,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                 tasks?.map(({ priority, tasks }) => (
                   <>
                     {priority === 'high' && (
-                      <div className="flex flex-col gap-1">
+                      <div key="high-task" className="flex flex-col gap-1">
                         <h3 className="border-b-2 border-red-500 font-bold">
-                          High Priority
+                          High Priority Tasks
                         </h3>
                         {tasks.length !== 0 ? (
                           tasks.map((task) => (
@@ -102,6 +102,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               dueDate={task.dueDate}
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
+                              members={task.members}
                             />
                           ))
                         ) : (
@@ -110,9 +111,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                       </div>
                     )}
                     {priority === 'medium' && (
-                      <div className="flex flex-col">
-                        <h3 className="border-b-2 border-yellow-500">
-                          Medium Priority
+                      <div key="medium-task" className="flex flex-col">
+                        <h3 className="border-b-2 border-yellow-500 font-bold">
+                          Medium Priority Tasks
                         </h3>
                         {tasks.length !== 0 ? (
                           tasks.map((task) => (
@@ -128,6 +129,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               dueDate={task.dueDate}
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
+                              members={task.members}
                             />
                           ))
                         ) : (
@@ -136,9 +138,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                       </div>
                     )}
                     {priority === 'low' && (
-                      <div className="flex flex-col gap-1">
-                        <h3 className="border-b-2 border-green-500">
-                          Low Priority
+                      <div key="low-task" className="flex flex-col gap-1">
+                        <h3 className="border-b-2 border-green-500 font-bold">
+                          Low Priority Tasks
                         </h3>
                         {tasks.length !== 0 ? (
                           tasks.map((task) => (
@@ -154,6 +156,34 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               dueDate={task.dueDate}
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
+                              members={task.members}
+                            />
+                          ))
+                        ) : (
+                          <>No tasks</>
+                        )}
+                      </div>
+                    )}
+                    {priority === 'completed' && (
+                      <div key="complete-task" className="flex flex-col gap-1">
+                        <h3 className="border-b-2 border-blue-500 font-bold">
+                          Completed Tasks
+                        </h3>
+                        {tasks.length !== 0 ? (
+                          tasks.map((task) => (
+                            <TaskDisplay
+                              key={task.taskId}
+                              taskId={task.taskId}
+                              workspaceId={task.workspaceId}
+                              taskName={task.taskName}
+                              taskDescription={task.taskDescription}
+                              createdBy={task.createdBy}
+                              status={task.status}
+                              priority={task.priority}
+                              dueDate={task.dueDate}
+                              createdAt={task.createdAt}
+                              updatedAt={task.updatedAt}
+                              members={task.members}
                             />
                           ))
                         ) : (

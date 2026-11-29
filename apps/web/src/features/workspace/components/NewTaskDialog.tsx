@@ -118,9 +118,9 @@ const NewTaskDialog = ({
 
       createNewTask(newTask, {
         onSuccess: (data) => {
-          toast.success(data.message);
-          form.reset();
+          handleFormReset();
           setIsDialogOpen(false);
+          toast.success(data.message);
         },
         onError: (data) => {
           toast.error(data.message);
@@ -403,6 +403,8 @@ const NewTaskDialog = ({
                               if (e !== undefined) {
                                 field.handleChange(formatISO(e));
                                 setIsCalendarOpen(false);
+                                console.log(e, 'Unformatted');
+                                console.log(formatISO(e), 'Formatted');
                               }
                             }}
                             className="w-full"

@@ -34,13 +34,18 @@ const TaskDisplay = ({
   dueDate,
   createdAt,
   updatedAt,
+  members,
   className,
 }: TaskDisplayProps) => {
   return (
     <div className="flex flex-row justify-between items-center rounded-md shadow p-2">
       <div className="flex flex-col gap-1">
         <span className="font-semibold">{taskName}</span>
-        <span>{formatDeadline(dueDate)}</span>
+        {status === 'completed' ? (
+          'Finished'
+        ) : (
+          <span>{formatDeadline(dueDate)}</span>
+        )}
       </div>
       <TaskInformationDialog
         taskId={taskId}
@@ -53,6 +58,7 @@ const TaskDisplay = ({
         dueDate={dueDate}
         createdAt={createdAt}
         updatedAt={updatedAt}
+        members={members}
       />
     </div>
   );
@@ -70,6 +76,7 @@ const TaskInformationDialog = ({
   createdAt,
   updatedAt,
   className,
+  members,
 }: TaskDisplayProps) => {
   return (
     <Dialog>

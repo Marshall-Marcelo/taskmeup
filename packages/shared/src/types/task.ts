@@ -4,7 +4,7 @@ export type TaskStatus =
   | 'review'
   | 'cancelled'
   | 'completed';
-export type TaskPriority = 'low' | 'medium' | 'high';
+export type TaskPriority = 'low' | 'medium' | 'high' | 'completed';
 
 export interface Task_DB {
   task_id: string;
@@ -17,6 +17,7 @@ export interface Task_DB {
   due_date: string | null;
   created_at: string;
   updated_at: string | null;
+  members: AssignedMembers[];
 }
 
 export interface Task {
@@ -30,6 +31,7 @@ export interface Task {
   dueDate: string | null;
   createdAt: string;
   updatedAt: string | null;
+  members: AssignedMembers[];
 }
 
 export interface GroupedTasks {
@@ -42,4 +44,10 @@ export interface SelectedTaskMembers {
   value: string;
   role: string;
   email: string;
+}
+
+export interface AssignedMembers {
+  userId: string;
+  firstName: string;
+  lastName: string;
 }

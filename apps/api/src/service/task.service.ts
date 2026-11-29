@@ -41,22 +41,21 @@ export async function getTasksForWorkspace(workspaceId: string) {
     dueDate: task.due_date ?? null,
     createdAt: task.created_at,
     updatedAt: task.updated_at ?? null,
+    members: task.members,
   }));
 
   const groupedWorkspaceTasks = parsedWorkspaceTasks.reduce<
     Record<TaskPriority, Task[]>
   >(
     (groups, task) => {
-      const priority = task.priority;
-
-      if (!groups[priority]) {
-        groups[priority] = [];
+      if (task.status === 'completed') {
+        groups.completed.push(task);
+      } else {
+        groups[task.priority].push(task);
       }
-
-      groups[priority].push(task);
       return groups;
     },
-    { high: [], medium: [], low: [] },
+    { high: [], medium: [], low: [], completed: [] },
   );
 
   const parsedGroupedWorkspaceTasks = Object.entries(groupedWorkspaceTasks);
