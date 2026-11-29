@@ -18,6 +18,7 @@ export async function createNewTaskController(
       status,
       priority,
       dueDate,
+      members,
     } = req.body;
     const userId = req.userId;
 
@@ -32,6 +33,7 @@ export async function createNewTaskController(
       status,
       priority,
       dueDate,
+      members,
     };
 
     await createNewTask(newTask, userId);

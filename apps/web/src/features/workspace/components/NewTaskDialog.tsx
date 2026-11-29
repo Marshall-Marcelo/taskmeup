@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from '@tanstack/react-form';
 import { NewTaskSchema } from '@taskmeup/shared';
-import type { NewTask } from '@taskmeup/shared';
+import type { NewTask, SelectedTaskMembers } from '@taskmeup/shared';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Calendar } from '@/components/ui/calendar';
@@ -37,10 +37,12 @@ import {
 import { formatISO } from 'date-fns';
 import { formatHumanReadableDate } from '@/lib/date';
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useCreateNewTask } from '@/features/task';
 import { useGetWorkspaceMembers } from '@/features/workspace/hooks/useWorkspace';
 import { toast } from 'sonner';
+import { Spinner } from '@/components/ui/spinner';
+import { Badge } from '@/components/ui/badge';
 
 type Props = {
   isDialogOpen: boolean;
@@ -59,9 +61,31 @@ const NewTaskDialog = ({
   const { data: members, isPending: isFetchingMembers } =
     useGetWorkspaceMembers(workspaceId, currentTab);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [selectedMembers, setSelectedMembers] = useState<SelectedTaskMembers[]>(
+    [],
+  );
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  console.log(members);
+  const handleMemberSelect = (member: SelectedTaskMembers) => {
+    const isMemberSelected = selectedMembers.some(
+      (existing) => existing.value === member.value,
+    );
+
+    if (isMemberSelected) return;
+
+    setSelectedMembers((prev) => [...prev, member]);
+  };
+
+  const handleDeleteMember = (member: SelectedTaskMembers) => {
+    setSelectedMembers((prev) =>
+      prev.filter((existing) => existing.value !== member.value),
+    );
+  };
+
+  const handleFormReset = () => {
+    form.reset();
+    setSelectedMembers([]);
+  };
 
   const form = useForm({
     defaultValues: {
@@ -71,11 +95,17 @@ const NewTaskDialog = ({
       status: 'todo',
       priority: 'low',
       dueDate: null,
+      members: [],
     } as NewTask,
     validators: {
       onSubmit: NewTaskSchema,
     },
     onSubmit: async ({ value }) => {
+      const selectedMembersId =
+        selectedMembers.length > 0
+          ? selectedMembers.map((member) => member.value)
+          : null;
+
       const newTask: NewTask = {
         workspaceId: value.workspaceId,
         taskName: value.taskName,
@@ -83,9 +113,8 @@ const NewTaskDialog = ({
         status: value.status,
         priority: value.priority,
         dueDate: value.dueDate,
+        members: selectedMembersId,
       };
-
-      // console.log(newTask);
 
       createNewTask(newTask, {
         onSuccess: (data) => {
@@ -100,6 +129,10 @@ const NewTaskDialog = ({
     },
   });
 
+  if (!members || isFetchingMembers) {
+    return <Spinner />;
+  }
+
   const statusItems = [
     { label: 'To-Do', value: 'todo' },
     { label: 'On Going', value: 'ongoing' },
@@ -113,6 +146,13 @@ const NewTaskDialog = ({
     { label: 'Medium', value: 'medium' },
     { label: 'High', value: 'high' },
   ];
+
+  const parsedMembers: SelectedTaskMembers[] = members.map((member) => ({
+    label: `${member.firstName} ${member.lastName}`,
+    value: member.userId,
+    role: member.role,
+    email: member.email,
+  }));
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -160,7 +200,7 @@ const NewTaskDialog = ({
                     </Field>
                   );
                 }}
-              />{' '}
+              />
               <form.Field
                 name="taskDescription"
                 children={(field) => {
@@ -185,6 +225,73 @@ const NewTaskDialog = ({
                         <FieldError errors={field.state.meta.errors} />
                       )}
                     </Field>
+                  );
+                }}
+              />
+              <form.Field
+                name="members"
+                children={(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <>
+                      <Field data-invalid={isInvalid}>
+                        <FieldLabel htmlFor={field.name}>
+                          Assigned To
+                        </FieldLabel>
+                        <Select
+                          onValueChange={(value) => {
+                            const member = parsedMembers.find(
+                              (member) => (member.value = value as string),
+                            );
+                            if (member) handleMemberSelect(member);
+                          }}
+                        >
+                          <SelectTrigger id={field.name}>
+                            <SelectValue>
+                              {selectedMembers.length} Members
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              {parsedMembers?.map((member) => (
+                                <SelectItem
+                                  key={member.value}
+                                  value={member.value}
+                                >
+                                  {member.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                        {selectedMembers.length > 0 && (
+                          <div className="flex gap-2 flex-wrap">
+                            {selectedMembers.map((member) => (
+                              <>
+                                <Badge
+                                  key={member.value}
+                                  className="p-2"
+                                  variant="secondary"
+                                >
+                                  {member.label}
+
+                                  <Button
+                                    nativeButton={true}
+                                    variant="ghost"
+                                    type="button"
+                                    onClick={() => handleDeleteMember(member)}
+                                    className="hover:text-destructive p-0"
+                                  >
+                                    <X />
+                                  </Button>
+                                </Badge>
+                              </>
+                            ))}
+                          </div>
+                        )}
+                      </Field>
+                    </>
                   );
                 }}
               />
@@ -320,7 +427,7 @@ const NewTaskDialog = ({
                 className={'px-6'}
                 type="button"
                 variant={'outline'}
-                onClick={() => form.reset()}
+                onClick={handleFormReset}
               >
                 Reset
               </Button>

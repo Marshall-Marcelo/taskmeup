@@ -12,6 +12,7 @@ class TaskService extends ApiService {
         status: newTask.status,
         priority: newTask.priority,
         dueDate: newTask.dueDate,
+        members: newTask.members,
       }),
     });
 

@@ -36,3 +36,10 @@ export interface GroupedTasks {
   priority: TaskPriority;
   tasks: Task[];
 }
+
+export interface SelectedTaskMembers {
+  label: string;
+  value: string;
+  role: string;
+  email: string;
+}

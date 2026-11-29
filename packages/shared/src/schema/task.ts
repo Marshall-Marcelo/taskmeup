@@ -11,6 +11,7 @@ export const NewTaskSchema = z.object({
   status: z.enum(['todo', 'ongoing', 'review', 'cancelled', 'completed']),
   priority: z.enum(['low', 'medium', 'high']),
   dueDate: z.iso.datetime({ offset: true }).nullable(),
+  members: z.array(z.string()).nullable(),
 });
 
 export type NewTask = z.infer<typeof NewTaskSchema>;

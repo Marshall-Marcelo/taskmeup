@@ -40,7 +40,7 @@ const NavigationBar = ({ className, currentPath }: Props) => {
   return (
     <div
       className={cn(
-        'flex gap-2 justify-evenly shadow-lg rounded-xl',
+        'flex gap-2 justify-evenly shadow-lg rounded-xl bg-white',
         className,
       )}
     >
