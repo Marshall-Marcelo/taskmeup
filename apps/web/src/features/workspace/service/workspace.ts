@@ -1,10 +1,11 @@
-import { ApiService } from '@/lib/api';
 import type {
   NewWorkspaceResponse,
   Workspace,
   WorkspaceList,
   WorkspaceMembers,
 } from '@taskmeup/shared';
+
+import { ApiService } from '@/lib/api';
 
 class WorkspaceService extends ApiService {
   async createNewWorkspace(

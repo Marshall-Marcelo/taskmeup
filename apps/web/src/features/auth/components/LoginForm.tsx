@@ -1,27 +1,28 @@
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
-import { LoginSchema } from '@taskmeup/shared';
+import { Link } from '@tanstack/react-router';
+import { useRouter } from '@tanstack/react-router';
 import type { LoginCredentials } from '@taskmeup/shared';
+import { LoginSchema } from '@taskmeup/shared';
 import { toast } from 'sonner';
-import { useLoginAccount } from '@/features/auth/hooks/useLogin';
+
+import { Button } from '@/components/ui/button';
 import {
   Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
 } from '@/components/ui/card';
 import {
   Field,
-  FieldLabel,
   FieldError,
   FieldGroup,
+  FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Link } from '@tanstack/react-router';
-import { useRouter } from '@tanstack/react-router';
+import { useLoginAccount } from '@/features/auth/hooks/useLogin';
 
 const LoginForm = () => {
   const navigate = useNavigate();

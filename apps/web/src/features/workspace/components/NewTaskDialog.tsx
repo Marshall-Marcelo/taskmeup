@@ -1,4 +1,18 @@
+import { useForm } from '@tanstack/react-form';
+import type {
+  NewTask,
+  SelectedTaskMembers,
+  WorkspaceMembers,
+} from '@taskmeup/shared';
+import { NewTaskSchema } from '@taskmeup/shared';
+import { formatISO } from 'date-fns';
+import { Plus, X } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import {
   Dialog,
   DialogContent,
@@ -9,10 +23,17 @@ import {
 } from '@/components/ui/dialog';
 import {
   Field,
+  FieldError,
   FieldGroup,
   FieldLabel,
-  FieldError,
 } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -21,31 +42,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { useForm } from '@tanstack/react-form';
-import { NewTaskSchema } from '@taskmeup/shared';
-import type {
-  NewTask,
-  SelectedTaskMembers,
-  WorkspaceMembers,
-} from '@taskmeup/shared';
-import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { formatISO } from 'date-fns';
-import { formatHumanReadableDate } from '@/lib/date';
-import { useState } from 'react';
-import { Plus, X } from 'lucide-react';
-import { useCreateNewTask } from '@/features/task';
-import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
-import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import { useCreateNewTask } from '@/features/task';
+import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
+import { formatHumanReadableDate } from '@/lib/date';
 
 type Props = {
   isDialogOpen: boolean;

@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+
 import { LoginPage } from '@/features/auth';
 
 export const Route = createFileRoute('/(public)/login')({

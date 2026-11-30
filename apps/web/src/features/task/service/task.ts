@@ -1,5 +1,6 @@
+import type { GroupedTasks,MessageResponse, NewTask } from '@taskmeup/shared';
+
 import { ApiService } from '@/lib/api';
-import type { MessageResponse, NewTask, GroupedTasks } from '@taskmeup/shared';
 
 class TaskService extends ApiService {
   async createNewTask(newTask: NewTask): Promise<MessageResponse> {

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+
 import PrivateLayout from '@/layouts/PrivateLayout';
 
 export const Route = createFileRoute('/(app)')({

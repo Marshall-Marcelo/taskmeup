@@ -1,5 +1,6 @@
+import { createRootRouteWithContext,Outlet } from '@tanstack/react-router';
 import React from 'react';
-import { Outlet, createRootRouteWithContext } from '@tanstack/react-router';
+
 import type { RouterContext } from '@/context/router-context';
 
 export const Route = createRootRouteWithContext<RouterContext>()({

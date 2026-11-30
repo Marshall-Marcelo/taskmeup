@@ -1,4 +1,4 @@
-import WorkspacePage from '@/features/workspace/pages/WorkspacePage';
 import NewWorkspacePage from '@/features/workspace/pages/NewWorkspacePage';
+import WorkspacePage from '@/features/workspace/pages/WorkspacePage';
 
-export { WorkspacePage, NewWorkspacePage };
+export { NewWorkspacePage,WorkspacePage };

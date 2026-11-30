@@ -1,12 +1,12 @@
+import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import {
+  ClipboardPen,
+  Ellipsis,
   Home,
   // UserGroup,
   MessageCircle,
-  ClipboardPen,
-  Ellipsis,
 } from 'lucide-react';
-import { Link } from '@tanstack/react-router';
 
 type Props = {
   className?: string;

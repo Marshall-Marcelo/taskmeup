@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+
 import { socket } from '@/lib/socket';
 
 export function useSocket(isAuthenticated: boolean) {

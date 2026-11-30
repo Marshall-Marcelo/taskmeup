@@ -1,8 +1,5 @@
-import {
-  useGetWorkspaceDetails,
-  useGetWorkspaceMembers,
-} from '@/features/workspace/hooks/useWorkspace';
-import { Spinner } from '@/components/ui/spinner';
+import { useState } from 'react';
+
 import {
   Card,
   CardContent,
@@ -10,11 +7,15 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import NewTaskDialog from '@/features/workspace/components/NewTaskDialog';
-import { useState } from 'react';
-import { useGetWorkspaceTasks } from '@/features/task/hooks/useTask';
 import { TaskDisplay } from '@/features/task';
+import { useGetWorkspaceTasks } from '@/features/task/hooks/useTask';
+import NewTaskDialog from '@/features/workspace/components/NewTaskDialog';
+import {
+  useGetWorkspaceDetails,
+  useGetWorkspaceMembers,
+} from '@/features/workspace/hooks/useWorkspace';
 
 type Props = {
   workspaceId: string;

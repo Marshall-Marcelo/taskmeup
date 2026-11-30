@@ -1,19 +1,20 @@
+import { Link } from '@tanstack/react-router';
+import type { WorkspaceList } from '@taskmeup/shared';
 import { cn } from 'cn';
+import { ArrowDown } from 'lucide-react';
+import { useEffect } from 'react';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Link } from '@tanstack/react-router';
-import { useGetWorkspaces } from '@/features/workspace/hooks/useWorkspace';
 import { Spinner } from '@/components/ui/spinner';
-import type { WorkspaceList } from '@taskmeup/shared';
-import { useEffect } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { useGetWorkspaces } from '@/features/workspace/hooks/useWorkspace';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 
 type Props = {

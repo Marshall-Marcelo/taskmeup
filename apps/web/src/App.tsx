@@ -1,13 +1,15 @@
-import { RouterProvider, createRouter } from '@tanstack/react-router';
-import { routeTree } from './routeTree.gen';
-import { QueryProvider } from '@/lib/query-client';
+import { createRouter,RouterProvider } from '@tanstack/react-router';
+import { Toaster } from 'sonner';
+
+import { Spinner } from '@/components/ui/spinner';
+import { WorkspaceProvider } from '@/context/workspace-context';
 import { AuthProvider } from '@/features/auth';
 import { useAuth } from '@/features/auth';
 import { NotFoundPage } from '@/features/auth';
-import { Toaster } from 'sonner';
-import { Spinner } from '@/components/ui/spinner';
+import { QueryProvider } from '@/lib/query-client';
 import { SocketProvider } from '@/lib/socket-provider';
-import { WorkspaceProvider } from '@/context/workspace-context';
+
+import { routeTree } from './routeTree.gen';
 
 export const router = createRouter({
   routeTree,

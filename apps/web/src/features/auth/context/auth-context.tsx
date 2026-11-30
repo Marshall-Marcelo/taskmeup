@@ -1,5 +1,6 @@
-import { createContext } from 'react';
 import type { LoggedInUser } from '@taskmeup/shared';
+import { createContext } from 'react';
+
 import { useGetCurrentUser } from '@/features/auth/hooks/useRefreshUser';
 
 interface AuthContextType {

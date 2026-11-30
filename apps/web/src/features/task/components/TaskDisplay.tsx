@@ -1,5 +1,27 @@
-import { ChevronRight, X, Edit, Trash, Pen } from 'lucide-react';
-import { formatDeadline } from '@/lib/date';
+import { useForm } from '@tanstack/react-form';
+import type {
+  SelectedTaskMembers,
+  Task,
+  TaskStatus,
+  UpdateTask,
+  WorkspaceMembers,
+} from '@taskmeup/shared';
+import { UpdateTaskSchema } from '@taskmeup/shared';
+import { cn } from 'cn';
+import { formatISO } from 'date-fns';
+import { ChevronRight, Edit, Pen, Trash, X } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import {
   Dialog,
   DialogContent,
@@ -8,29 +30,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useState } from 'react';
-import { useForm } from '@tanstack/react-form';
-import type {
-  UpdateTask,
-  SelectedTaskMembers,
-  Task,
-  TaskStatus,
-  WorkspaceMembers,
-} from '@taskmeup/shared';
-import { UpdateTaskSchema } from '@taskmeup/shared';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Calendar } from '@/components/ui/calendar';
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from '@/components/ui/item';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldError,
-} from '@/components/ui/field';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -39,29 +58,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { formatISO } from 'date-fns';
-import { formatHumanReadableDate } from '@/lib/date';
-import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
-import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
 import TaskDisplayBadge from '@/features/task/components/TaskDisplayBadge';
-import {
-  ItemGroup,
-  ItemContent,
-  ItemTitle,
-  ItemDescription,
-  Item,
-} from '@/components/ui/item';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import { cn } from 'cn';
+import { formatDeadline, formatHumanReadableDate } from '@/lib/date';
 
 export interface TaskDisplayProps extends Task {
   workspaceMembers: WorkspaceMembers[] | undefined;
@@ -147,6 +147,10 @@ const TaskInformationDialog = ({
 }: TaskDisplayProps) => {
   const [isEditEnabled, setIsEditEnabled] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  const loading = isFetchingWorkspaceMembers;
+
+  console.log(loading);
 
   const initialAssignedMembersId =
     members.length > 0 ? members.map((member) => member.userId) : null;

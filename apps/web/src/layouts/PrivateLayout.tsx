@@ -1,7 +1,8 @@
-import React from 'react';
-import NavigationBar from '@/components/NavigationBar';
-import HeaderBar from '@/components/HeaderBar';
 import { useRouterState } from '@tanstack/react-router';
+import React from 'react';
+
+import HeaderBar from '@/components/HeaderBar';
+import NavigationBar from '@/components/NavigationBar';
 
 type Props = {
   children: React.ReactNode;

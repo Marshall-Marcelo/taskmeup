@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { taskService } from '@/features/task/service/task';
 import type { NewTask } from '@taskmeup/shared';
+
+import { taskService } from '@/features/task/service/task';
 import { queryKeys } from '@/lib/query-keys';
 
 export function useCreateNewTask(workspaceId: string) {

@@ -1,5 +1,6 @@
+import type { TaskPriority, TaskStatus } from '@taskmeup/shared';
+
 import { Badge } from '@/components/ui/badge';
-import type { TaskStatus, TaskPriority } from '@taskmeup/shared';
 
 type Props = {
   valueKey: 'priority' | 'status';

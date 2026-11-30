@@ -1,11 +1,12 @@
-import { ApiService } from '@/lib/api';
 import type {
-  NewUser,
   LoggedInUser,
   LoginCredentials,
-  MessageResponse,
   LoginResponse,
+  MessageResponse,
+  NewUser,
 } from '@taskmeup/shared';
+
+import { ApiService } from '@/lib/api';
 
 class AuthService extends ApiService {
   async register(newUser: NewUser): Promise<MessageResponse> {

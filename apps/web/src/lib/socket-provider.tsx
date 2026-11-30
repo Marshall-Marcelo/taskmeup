@@ -1,5 +1,5 @@
-import { useSocket } from '@/hooks/useSocket';
 import { useAuth } from '@/features/auth';
+import { useSocket } from '@/hooks/useSocket';
 
 type Props = {
   children: React.ReactNode;

@@ -1,27 +1,28 @@
 import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
+import type { NewUser } from '@taskmeup/shared';
 import { NewUserSchema } from '@taskmeup/shared';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
 import {
   Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
 } from '@/components/ui/card';
 import {
   Field,
-  FieldLabel,
   FieldError,
   FieldGroup,
+  FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Link } from '@tanstack/react-router';
-import { useRegisterAccount } from '@/features/auth/hooks/useRegister';
-import type { NewUser } from '@taskmeup/shared';
-import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
+import { useRegisterAccount } from '@/features/auth/hooks/useRegister';
 
 const RegisterForm = () => {
   const navigate = useNavigate();
