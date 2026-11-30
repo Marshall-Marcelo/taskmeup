@@ -1,6 +1,4 @@
-import type { Task } from '@taskmeup/shared';
-import { cn } from 'cn';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, X, Edit, Trash, Pen } from 'lucide-react';
 import { formatDeadline } from '@/lib/date';
 import {
   Dialog,
@@ -10,17 +8,64 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { useForm } from '@tanstack/react-form';
+import type {
+  UpdateTask,
+  SelectedTaskMembers,
+  Task,
+  TaskStatus,
+  WorkspaceMembers,
+} from '@taskmeup/shared';
+import { UpdateTaskSchema } from '@taskmeup/shared';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Calendar } from '@/components/ui/calendar';
 import {
-  Item,
-  ItemActions,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldError,
+} from '@/components/ui/field';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { formatISO } from 'date-fns';
+import { formatHumanReadableDate } from '@/lib/date';
+import { toast } from 'sonner';
+import { Spinner } from '@/components/ui/spinner';
+import { Badge } from '@/components/ui/badge';
+import TaskDisplayBadge from '@/features/task/components/TaskDisplayBadge';
+import {
+  ItemGroup,
   ItemContent,
-  ItemDescription,
-  ItemMedia,
   ItemTitle,
+  ItemDescription,
+  Item,
 } from '@/components/ui/item';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { cn } from 'cn';
 
 export interface TaskDisplayProps extends Task {
-  className?: string;
+  workspaceMembers: WorkspaceMembers[] | undefined;
+  isFetchingWorkspaceMembers: boolean;
 }
 
 const TaskDisplay = ({
@@ -35,12 +80,29 @@ const TaskDisplay = ({
   createdAt,
   updatedAt,
   members,
-  className,
+  taskCreator,
+  workspaceMembers,
+  isFetchingWorkspaceMembers,
 }: TaskDisplayProps) => {
+  const statusBackground: Record<TaskStatus, string> = {
+    todo: 'bg-gray-500 ',
+    ongoing: 'bg-yellow-500',
+    review: 'bg-yellow-500',
+    cancelled: 'bg-red-500',
+    completed: 'bg-blue-500',
+  };
   return (
     <div className="flex flex-row justify-between items-center rounded-md shadow p-2">
       <div className="flex flex-col gap-1">
-        <span className="font-semibold">{taskName}</span>
+        <div className="flex items-center gap-1 ">
+          <div
+            className={cn(
+              'rounded-full h-2 w-2 bg-black',
+              statusBackground[status],
+            )}
+          ></div>
+          <span className="font-semibold">{taskName}</span>
+        </div>
         {status === 'completed' ? (
           'Finished'
         ) : (
@@ -59,6 +121,9 @@ const TaskDisplay = ({
         createdAt={createdAt}
         updatedAt={updatedAt}
         members={members}
+        taskCreator={taskCreator}
+        workspaceMembers={workspaceMembers}
+        isFetchingWorkspaceMembers={isFetchingWorkspaceMembers}
       />
     </div>
   );
@@ -75,22 +140,488 @@ const TaskInformationDialog = ({
   dueDate,
   createdAt,
   updatedAt,
-  className,
   members,
+  taskCreator,
+  workspaceMembers = [],
+  isFetchingWorkspaceMembers,
 }: TaskDisplayProps) => {
+  const [isEditEnabled, setIsEditEnabled] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  const initialAssignedMembersId =
+    members.length > 0 ? members.map((member) => member.userId) : null;
+
+  const allMembers: SelectedTaskMembers[] = workspaceMembers?.map((member) => ({
+    label: `${member.firstName} ${member.lastName}`,
+    value: member.userId,
+  }));
+
+  const initialExistingMembers: SelectedTaskMembers[] = allMembers.filter(
+    (all) => members.some((selected) => all.value === selected.userId),
+  );
+
+  const [selectedMembers, setSelectedMembers] = useState<SelectedTaskMembers[]>(
+    initialExistingMembers,
+  );
+
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const handleMemberSelect = (member: SelectedTaskMembers) => {
+    const isMemberSelected = selectedMembers.some(
+      (existing) => existing.value === member.value,
+    );
+
+    if (isMemberSelected) return;
+
+    setSelectedMembers((prev) => [...prev, member]);
+  };
+
+  const handleDeleteMember = (member: SelectedTaskMembers) => {
+    setSelectedMembers((prev) =>
+      prev.filter((existing) => existing.value !== member.value),
+    );
+  };
+
+  const form = useForm({
+    defaultValues: {
+      taskId,
+      workspaceId,
+      taskName,
+      taskDescription,
+      status,
+      priority,
+      dueDate,
+      members: initialAssignedMembersId,
+    } as UpdateTask,
+    validators: {
+      onSubmit: UpdateTaskSchema,
+    },
+    onSubmit: ({ value }) => {
+      console.log(value);
+      console.log(selectedMembers);
+    },
+  });
+
+  const statusItems = [
+    { label: 'To-Do', value: 'todo' },
+    { label: 'On Going', value: 'ongoing' },
+    { label: 'In Review', value: 'review' },
+    { label: 'Cancelled', value: 'cancelled' },
+    { label: 'Completed', value: 'completed' },
+  ];
+
+  const priorityItems = [
+    { label: 'Low', value: 'low' },
+    { label: 'Medium', value: 'medium' },
+    { label: 'High', value: 'high' },
+  ];
+
   return (
-    <Dialog>
+    <Dialog
+      onOpenChange={() => {
+        form.reset();
+        setSelectedMembers(initialExistingMembers);
+        setIsEditEnabled(false);
+      }}
+    >
       <DialogTrigger
         nativeButton={false}
         render={<ChevronRight />}
       ></DialogTrigger>
-      <DialogContent className={'gap-2'}>
-        <DialogHeader className="text-lg font-semibold">
-          {taskName}
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className={'text-lg'}>
+            {isEditEnabled ? (
+              <span>
+                Editing <span className="font-bold">{taskName}</span>
+              </span>
+            ) : (
+              <span>
+                Viewing <span className="font-bold">{taskName}</span>
+              </span>
+            )}
+          </DialogTitle>
+          <Field>
+            <div className="flex gap-2">
+              <TaskDisplayBadge value={status} valueKey={'status'} />
+              <TaskDisplayBadge value={priority} valueKey={'priority'} />
+            </div>
+            <div className="flex gap-4">
+              {isEditEnabled ? (
+                <Pen
+                  onClick={() => {
+                    setIsEditEnabled(false);
+                    form.reset();
+                  }}
+                />
+              ) : (
+                <Edit
+                  onClick={() => {
+                    setIsEditEnabled(true);
+                    form.reset();
+                  }}
+                />
+              )}
+              <Trash
+                onClick={() => console.log(taskId)}
+                className="text-red-500"
+              />
+            </div>
+          </Field>
         </DialogHeader>
-        <div className="flex flex-col">
-          <span>{taskDescription}</span>
-        </div>
+        {isEditEnabled ? (
+          <>
+            <ScrollArea className={'h-125 pr-3'}>
+              <form
+                id="update-task-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  form.handleSubmit();
+                }}
+              >
+                <FieldGroup>
+                  <form.Field
+                    name="taskName"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            Task Name
+                          </FieldLabel>
+                          <Input
+                            id={field.name}
+                            name={field.name}
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            aria-invalid={isInvalid}
+                            placeholder="New Task"
+                            autoComplete="off"
+                          />
+                          {isInvalid && (
+                            <FieldError errors={field.state.meta.errors} />
+                          )}
+                        </Field>
+                      );
+                    }}
+                  />
+                  <form.Field
+                    name="taskDescription"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            Task Description
+                          </FieldLabel>
+                          <Textarea
+                            id={field.name}
+                            name={field.name}
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            aria-invalid={isInvalid}
+                            placeholder="Task Description"
+                            autoComplete="off"
+                          />
+                          {isInvalid && (
+                            <FieldError errors={field.state.meta.errors} />
+                          )}
+                        </Field>
+                      );
+                    }}
+                  />
+                  <form.Field
+                    name="members"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <>
+                          <Field data-invalid={isInvalid}>
+                            <FieldLabel htmlFor={field.name}>
+                              Assigned To
+                            </FieldLabel>
+                            <Select
+                              onValueChange={(value) => {
+                                const member = allMembers.find(
+                                  (member) => (member.value = value as string),
+                                );
+                                if (member) handleMemberSelect(member);
+                              }}
+                            >
+                              <SelectTrigger id={field.name}>
+                                <SelectValue>
+                                  {selectedMembers.length} Members
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectGroup>
+                                  {allMembers?.map((member) => (
+                                    <SelectItem
+                                      key={member.value}
+                                      value={member.value}
+                                    >
+                                      {member.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              </SelectContent>
+                            </Select>
+                            {selectedMembers.length > 0 && (
+                              <div className="flex gap-2 flex-wrap">
+                                {selectedMembers.map((member) => (
+                                  <>
+                                    <Badge
+                                      key={member.value}
+                                      className="p-2"
+                                      variant="secondary"
+                                    >
+                                      {member.label}
+
+                                      <Button
+                                        nativeButton={true}
+                                        variant="ghost"
+                                        type="button"
+                                        onClick={() =>
+                                          handleDeleteMember(member)
+                                        }
+                                        className="hover:text-destructive p-0"
+                                      >
+                                        <X />
+                                      </Button>
+                                    </Badge>
+                                  </>
+                                ))}
+                              </div>
+                            )}
+                          </Field>
+                        </>
+                      );
+                    }}
+                  />
+                  <form.Field
+                    name="status"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            Task Status
+                          </FieldLabel>
+                          <Select
+                            items={statusItems}
+                            name={field.name}
+                            value={field.state.value}
+                            onValueChange={(value) => {
+                              if (value !== null) {
+                                field.handleChange(value);
+                              }
+                            }}
+                          >
+                            <SelectTrigger id={field.name}>
+                              <SelectValue placeholder="Select" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                {statusItems.map((item) => (
+                                  <SelectItem
+                                    key={item.value}
+                                    value={item.value}
+                                  >
+                                    {item.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                          {isInvalid && (
+                            <FieldError errors={field.state.meta.errors} />
+                          )}
+                        </Field>
+                      );
+                    }}
+                  />
+                  <form.Field
+                    name="priority"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            Task Priority
+                          </FieldLabel>
+                          <Select
+                            items={priorityItems}
+                            name={field.name}
+                            value={field.state.value}
+                            onValueChange={(value) => {
+                              if (value !== null) {
+                                field.handleChange(value);
+                              }
+                            }}
+                          >
+                            <SelectTrigger id={field.name}>
+                              <SelectValue placeholder="Select" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                {priorityItems.map((item) => (
+                                  <SelectItem
+                                    key={item.value}
+                                    value={item.value}
+                                  >
+                                    {item.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                          {isInvalid && (
+                            <FieldError errors={field.state.meta.errors} />
+                          )}
+                        </Field>
+                      );
+                    }}
+                  />
+                  <form.Field
+                    name="dueDate"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={field.name}>Due Date</FieldLabel>
+                          <Popover
+                            open={isCalendarOpen}
+                            onOpenChange={setIsCalendarOpen}
+                          >
+                            <PopoverTrigger
+                              className={
+                                'text-start bg-[#f1f3f4] px-3 py-2 rounded-3xl'
+                              }
+                            >
+                              {field.state.value !== null
+                                ? formatHumanReadableDate(
+                                    new Date(field.state.value),
+                                  )
+                                : 'Select'}
+                            </PopoverTrigger>
+                            <PopoverContent>
+                              <Calendar
+                                id={field.name}
+                                onSelect={(e) => {
+                                  if (e !== undefined) {
+                                    field.handleChange(formatISO(e));
+                                    setIsCalendarOpen(false);
+                                  }
+                                }}
+                                className="w-full"
+                                mode="single"
+                                timeZone={timeZone}
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          {isInvalid && (
+                            <FieldError errors={field.state.meta.errors} />
+                          )}
+                        </Field>
+                      );
+                    }}
+                  />
+                </FieldGroup>
+              </form>
+              <DialogFooter className="pt-7">
+                <Field className="justify-end" orientation={'horizontal'}>
+                  <Button className={'px-6'} type="button" variant={'outline'}>
+                    Reset
+                  </Button>
+                  <Button
+                    className={'px-6'}
+                    type="submit"
+                    form="update-task-form"
+                  >
+                    Submit
+                  </Button>
+                </Field>
+              </DialogFooter>
+            </ScrollArea>
+          </>
+        ) : (
+          <>
+            <ItemGroup>
+              <Item className="p-0">
+                <ItemContent>
+                  <ItemTitle>Task Description</ItemTitle>
+                  <ItemDescription>{taskDescription}</ItemDescription>
+                </ItemContent>
+              </Item>
+              <Item className="p-0">
+                <ItemContent>
+                  <ItemTitle>Assigned To</ItemTitle>
+                  {members.length > 0 ? (
+                    members.map((member) => (
+                      <ItemDescription key={member.userId}>
+                        {member.firstName} {member.lastName}
+                      </ItemDescription>
+                    ))
+                  ) : (
+                    <ItemDescription>Not Specified</ItemDescription>
+                  )}
+                </ItemContent>
+              </Item>
+              <Accordion className="bg-white p-0">
+                <AccordionItem>
+                  <AccordionTrigger>Details</AccordionTrigger>
+                  <AccordionContent>
+                    <Item className="p-0">
+                      <ItemContent className="flex flex-row justify-between">
+                        <ItemTitle key={createdBy}>Created By</ItemTitle>
+                        <ItemDescription>
+                          {taskCreator.firstName} {taskCreator.lastName}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                    <Item className="p-0">
+                      <ItemContent className="flex flex-row justify-between">
+                        <ItemTitle>Due Date</ItemTitle>
+                        <ItemDescription>
+                          {!dueDate
+                            ? 'Not Specified'
+                            : formatHumanReadableDate(dueDate)}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+
+                    <Item className="p-0">
+                      <ItemContent className="flex flex-row justify-between">
+                        <ItemTitle>Task Created</ItemTitle>
+                        <ItemDescription>
+                          {formatHumanReadableDate(createdAt)}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                    <Item className="p-0">
+                      <ItemContent className="flex flex-row justify-between">
+                        <ItemTitle>Last Updated</ItemTitle>
+                        <ItemDescription>
+                          {!updatedAt
+                            ? 'Never'
+                            : formatHumanReadableDate(updatedAt)}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </ItemGroup>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

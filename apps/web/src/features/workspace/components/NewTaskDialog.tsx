@@ -25,7 +25,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from '@tanstack/react-form';
 import { NewTaskSchema } from '@taskmeup/shared';
-import type { NewTask, SelectedTaskMembers } from '@taskmeup/shared';
+import type {
+  NewTask,
+  SelectedTaskMembers,
+  WorkspaceMembers,
+} from '@taskmeup/shared';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Calendar } from '@/components/ui/calendar';
@@ -39,7 +43,6 @@ import { formatHumanReadableDate } from '@/lib/date';
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useCreateNewTask } from '@/features/task';
-import { useGetWorkspaceMembers } from '@/features/workspace/hooks/useWorkspace';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
@@ -47,19 +50,19 @@ import { Badge } from '@/components/ui/badge';
 type Props = {
   isDialogOpen: boolean;
   setIsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  currentTab: string;
+  members: WorkspaceMembers[] | undefined;
+  isFetchingMembers: boolean;
 };
 
 const NewTaskDialog = ({
   isDialogOpen,
   setIsDialogOpen,
-  currentTab,
+  members,
+  isFetchingMembers,
 }: Props) => {
   const { workspaceId } = useWorkspaceContext();
   const { mutate: createNewTask, isPending: isCreatingTask } =
     useCreateNewTask(workspaceId);
-  const { data: members, isPending: isFetchingMembers } =
-    useGetWorkspaceMembers(workspaceId, currentTab);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [selectedMembers, setSelectedMembers] = useState<SelectedTaskMembers[]>(
     [],
@@ -100,7 +103,7 @@ const NewTaskDialog = ({
     validators: {
       onSubmit: NewTaskSchema,
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       const selectedMembersId =
         selectedMembers.length > 0
           ? selectedMembers.map((member) => member.value)
@@ -150,8 +153,6 @@ const NewTaskDialog = ({
   const parsedMembers: SelectedTaskMembers[] = members.map((member) => ({
     label: `${member.firstName} ${member.lastName}`,
     value: member.userId,
-    role: member.role,
-    email: member.email,
   }));
 
   return (
@@ -165,7 +166,7 @@ const NewTaskDialog = ({
       ></DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create New Task</DialogTitle>
+          <DialogTitle className={'text-lg'}>Create New Task</DialogTitle>
         </DialogHeader>
         <ScrollArea className={'h-125 pr-3'}>
           <form
@@ -403,8 +404,6 @@ const NewTaskDialog = ({
                               if (e !== undefined) {
                                 field.handleChange(formatISO(e));
                                 setIsCalendarOpen(false);
-                                console.log(e, 'Unformatted');
-                                console.log(formatISO(e), 'Formatted');
                               }
                             }}
                             className="w-full"

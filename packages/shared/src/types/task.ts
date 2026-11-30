@@ -12,6 +12,7 @@ export interface Task_DB {
   task_name: string;
   task_description: string;
   created_by: string;
+  taskCreator: AssignedMembers;
   status: TaskStatus;
   priority: TaskPriority;
   due_date: string | null;
@@ -26,6 +27,7 @@ export interface Task {
   taskName: string;
   taskDescription: string;
   createdBy: string;
+  taskCreator: AssignedMembers;
   status: TaskStatus;
   priority: TaskPriority;
   dueDate: string | null;
@@ -42,8 +44,6 @@ export interface GroupedTasks {
 export interface SelectedTaskMembers {
   label: string;
   value: string;
-  role: string;
-  email: string;
 }
 
 export interface AssignedMembers {

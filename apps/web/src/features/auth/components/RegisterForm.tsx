@@ -45,8 +45,6 @@ const RegisterForm = () => {
         password: value.password,
       };
 
-      console.log(newUser);
-
       if (isCreatingAccount) return <Spinner />;
 
       createAccount(newUser, {

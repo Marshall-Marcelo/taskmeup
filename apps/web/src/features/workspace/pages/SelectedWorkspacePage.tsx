@@ -1,4 +1,7 @@
-import { useGetWorkspaceDetails } from '@/features/workspace/hooks/useWorkspace';
+import {
+  useGetWorkspaceDetails,
+  useGetWorkspaceMembers,
+} from '@/features/workspace/hooks/useWorkspace';
 import { Spinner } from '@/components/ui/spinner';
 import {
   Card,
@@ -32,6 +35,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
     workspaceId,
     activeTab,
   );
+
+  const { data: workspaceMembers, isPending: isFetchingMembers } =
+    useGetWorkspaceMembers(workspaceId, activeTab);
 
   if (isError) return <div>Forbidden</div>;
   if (isFetchingWorkspaceDetails || isFetching) return <Spinner />;
@@ -71,9 +77,10 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
               <CardTitle className="flex flex-row items-center justify-between">
                 <span>Tasks</span>
                 <NewTaskDialog
-                  currentTab={activeTab}
                   isDialogOpen={isDialogOpen}
                   setIsDialogOpen={setIsDialogOpen}
+                  members={workspaceMembers}
+                  isFetchingMembers={isFetchingMembers}
                 />
               </CardTitle>
             </CardHeader>
@@ -103,6 +110,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
                               members={task.members}
+                              taskCreator={task.taskCreator}
+                              workspaceMembers={workspaceMembers}
+                              isFetchingWorkspaceMembers={isFetchingMembers}
                             />
                           ))
                         ) : (
@@ -130,6 +140,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
                               members={task.members}
+                              taskCreator={task.taskCreator}
+                              workspaceMembers={workspaceMembers}
+                              isFetchingWorkspaceMembers={isFetchingMembers}
                             />
                           ))
                         ) : (
@@ -157,6 +170,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
                               members={task.members}
+                              taskCreator={task.taskCreator}
+                              workspaceMembers={workspaceMembers}
+                              isFetchingWorkspaceMembers={isFetchingMembers}
                             />
                           ))
                         ) : (
@@ -184,6 +200,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                               createdAt={task.createdAt}
                               updatedAt={task.updatedAt}
                               members={task.members}
+                              taskCreator={task.taskCreator}
+                              workspaceMembers={workspaceMembers}
+                              isFetchingWorkspaceMembers={isFetchingMembers}
                             />
                           ))
                         ) : (

@@ -60,25 +60,33 @@ export async function getTasksForWorkspace(
   workspaceId: string,
 ): Promise<Task_DB[]> {
   const result = await pool.query<Task_DB>(
-    `SELECT t.*,  
-	    COALESCE(
-		JSON_AGG(
-			JSON_BUILD_OBJECT(
-				'userId', u.user_id,
-				'firstName', u.first_name,
-				'lastName', u.last_name
-			)
-		) FILTER (WHERE u.user_id IS NOT NULL),
-		'[]'::json
-	) as members
-      FROM tasks t 
-      LEFT JOIN task_assignments ta
+    `SELECT 
+      t.*,
+      JSON_BUILD_OBJECT(
+        'userId', creator.user_id,
+        'firstName', creator.first_name,
+        'lastName', creator.last_name
+      ) as "taskCreator",
+      COALESCE(
+        JSON_AGG(
+          JSON_BUILD_OBJECT(
+            'userId', member.user_id,
+            'firstName', member.first_name,
+            'lastName', member.last_name
+          )
+        ) FILTER (WHERE member.user_id IS NOT NULL),
+        '[]'::json
+      ) as members
+    FROM tasks t 
+    LEFT JOIN users creator
+      ON t.created_by = creator.user_id
+    LEFT JOIN task_assignments ta
       ON ta.task_id = t.task_id
-      LEFT JOIN users u
-      ON ta.user_id = u.user_id
-      WHERE t.workspace_id = $1
-      GROUP BY t.task_id
-      ORDER BY t.due_date ASC NULLS LAST`,
+    LEFT JOIN users member
+      ON ta.user_id = member.user_id
+    WHERE t.workspace_id = $1
+    GROUP BY t.task_id, creator.user_id
+    ORDER BY t.due_date ASC NULLS LAST`,
     [workspaceId],
   );
 

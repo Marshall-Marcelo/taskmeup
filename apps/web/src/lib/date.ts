@@ -7,6 +7,10 @@ export function formatHumanReadableDate(date: date) {
   return format(date, 'MMMM d, yyyy');
 }
 
+export function formatHumanReadableDateWithTime(date: date) {
+  return format(date, 'MMMM d, yyyy p');
+}
+
 export function formatDeadline(dueDate: nullDate) {
   if (!dueDate) {
     return 'No due date';

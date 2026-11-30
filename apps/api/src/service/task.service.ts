@@ -42,6 +42,7 @@ export async function getTasksForWorkspace(workspaceId: string) {
     createdAt: task.created_at,
     updatedAt: task.updated_at ?? null,
     members: task.members,
+    taskCreator: task.taskCreator,
   }));
 
   const groupedWorkspaceTasks = parsedWorkspaceTasks.reduce<

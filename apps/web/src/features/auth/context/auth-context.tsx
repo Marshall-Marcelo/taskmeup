@@ -20,8 +20,6 @@ export function AuthProvider({ children }: AuthProps) {
   const { data: currentUser, isPending } = useGetCurrentUser();
   const user = currentUser ?? undefined;
 
-  console.log(currentUser, 'Auth Context');
-
   return (
     <AuthContext.Provider
       value={{
