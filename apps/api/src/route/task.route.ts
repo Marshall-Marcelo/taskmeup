@@ -3,13 +3,14 @@ import type { Router as ExpressRouter } from 'express';
 import {
   createNewTaskController,
   getTasksForWorkspaceController,
+  updateTaskController,
 } from '../controller/task.controller.js';
 import { verifyAccessToken } from '../middleware/auth.middleware.js';
 import {
   validateBody,
   validateWorkspaceId,
 } from '../middleware/validate.middleware.js';
-import { NewTaskSchema } from '@taskmeup/shared';
+import { NewTaskSchema, UpdateTaskSchema } from '@taskmeup/shared';
 
 const router: ExpressRouter = Router();
 
@@ -19,6 +20,14 @@ router.post(
   validateWorkspaceId('body'),
   validateBody(NewTaskSchema),
   createNewTaskController,
+);
+
+router.put(
+  '/edit',
+  verifyAccessToken,
+  validateWorkspaceId('body'),
+  validateBody(UpdateTaskSchema),
+  updateTaskController,
 );
 
 router.get(

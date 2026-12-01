@@ -1,8 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
-import { UnauthorizedError, type NewTask } from '@taskmeup/shared';
+import {
+  UnauthorizedError,
+  type NewTask,
+  type UpdateTask,
+} from '@taskmeup/shared';
 import {
   createNewTask,
   getTasksForWorkspace,
+  updateTask,
 } from '../service/task.service.js';
 
 export async function createNewTaskController(
@@ -59,6 +64,48 @@ export async function getTasksForWorkspaceController(
     const workspaceTasks = await getTasksForWorkspace(workspaceId);
 
     res.status(200).json(workspaceTasks);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateTaskController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const {
+      taskId,
+      workspaceId,
+      taskName,
+      taskDescription,
+      status,
+      priority,
+      dueDate,
+      members,
+    } = req.body;
+
+    const userId = req.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError('Invalid Access');
+    }
+
+    const updatedTask: UpdateTask = {
+      taskId,
+      workspaceId,
+      taskName,
+      taskDescription,
+      status,
+      priority,
+      dueDate,
+      members,
+    };
+
+    await updateTask(updatedTask);
+
+    res.status(201).json({ message: 'Task updated successfully' });
   } catch (error) {
     next(error);
   }

@@ -61,6 +61,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import TaskDisplayBadge from '@/features/task/components/TaskDisplayBadge';
+import { useUpdateSelectedTask } from '@/features/task/hooks/useTask';
 import { formatDeadline, formatHumanReadableDate } from '@/lib/date';
 
 export interface TaskDisplayProps extends Task {
@@ -147,10 +148,9 @@ const TaskInformationDialog = ({
 }: TaskDisplayProps) => {
   const [isEditEnabled, setIsEditEnabled] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-
-  const loading = isFetchingWorkspaceMembers;
-
-  console.log(loading);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { mutate: updateTask, isPending: isUpdatingTask } =
+    useUpdateSelectedTask(workspaceId);
 
   const initialAssignedMembersId =
     members.length > 0 ? members.map((member) => member.userId) : null;
@@ -186,6 +186,13 @@ const TaskInformationDialog = ({
     );
   };
 
+  const handleDialogClose = () => {
+    form.reset();
+    setSelectedMembers(initialExistingMembers);
+    setIsEditEnabled(false);
+    setIsDialogOpen(false);
+  };
+
   const form = useForm({
     defaultValues: {
       taskId,
@@ -201,8 +208,31 @@ const TaskInformationDialog = ({
       onSubmit: UpdateTaskSchema,
     },
     onSubmit: ({ value }) => {
-      console.log(value);
-      console.log(selectedMembers);
+      const selectedMembersId =
+        selectedMembers.length > 0
+          ? selectedMembers.map((member) => member.value)
+          : null;
+
+      const updatedTask: UpdateTask = {
+        taskId: value.taskId,
+        workspaceId: value.workspaceId,
+        taskName: value.taskName,
+        taskDescription: value.taskDescription,
+        status: value.status,
+        priority: value.priority,
+        dueDate: value.dueDate,
+        members: selectedMembersId,
+      };
+
+      updateTask(updatedTask, {
+        onSuccess: (data) => {
+          handleDialogClose();
+          toast.success(data.message);
+        },
+        onError: (data) => {
+          toast.error(data.message);
+        },
+      });
     },
   });
 
@@ -221,13 +251,7 @@ const TaskInformationDialog = ({
   ];
 
   return (
-    <Dialog
-      onOpenChange={() => {
-        form.reset();
-        setSelectedMembers(initialExistingMembers);
-        setIsEditEnabled(false);
-      }}
-    >
+    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <DialogTrigger
         nativeButton={false}
         render={<ChevronRight />}
@@ -363,16 +387,20 @@ const TaskInformationDialog = ({
                                 </SelectValue>
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectGroup>
-                                  {allMembers?.map((member) => (
-                                    <SelectItem
-                                      key={member.value}
-                                      value={member.value}
-                                    >
-                                      {member.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
+                                {isFetchingWorkspaceMembers ? (
+                                  <Spinner />
+                                ) : (
+                                  <SelectGroup>
+                                    {allMembers?.map((member) => (
+                                      <SelectItem
+                                        key={member.value}
+                                        value={member.value}
+                                      >
+                                        {member.label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectGroup>
+                                )}
                               </SelectContent>
                             </Select>
                             {selectedMembers.length > 0 && (
@@ -542,10 +570,16 @@ const TaskInformationDialog = ({
               </form>
               <DialogFooter className="pt-7">
                 <Field className="justify-end" orientation={'horizontal'}>
-                  <Button className={'px-6'} type="button" variant={'outline'}>
+                  <Button
+                    disabled={isUpdatingTask}
+                    className={'px-6'}
+                    type="button"
+                    variant={'outline'}
+                  >
                     Reset
                   </Button>
                   <Button
+                    disabled={isUpdatingTask}
                     className={'px-6'}
                     type="submit"
                     form="update-task-form"

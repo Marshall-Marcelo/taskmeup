@@ -1,4 +1,9 @@
-import type { GroupedTasks,MessageResponse, NewTask } from '@taskmeup/shared';
+import type {
+  GroupedTasks,
+  MessageResponse,
+  NewTask,
+  UpdateTask,
+} from '@taskmeup/shared';
 
 import { ApiService } from '@/lib/api';
 
@@ -27,6 +32,24 @@ class TaskService extends ApiService {
         method: 'GET',
       },
     );
+    return data;
+  }
+
+  async updateTask(updatedTask: UpdateTask): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(`/task/edit`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        taskId: updatedTask.taskId,
+        workspaceId: updatedTask.workspaceId,
+        taskName: updatedTask.taskName,
+        taskDescription: updatedTask.taskDescription,
+        status: updatedTask.status,
+        priority: updatedTask.priority,
+        dueDate: updatedTask.dueDate,
+        members: updatedTask.members,
+      }),
+    });
+
     return data;
   }
 }

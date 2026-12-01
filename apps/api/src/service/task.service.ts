@@ -1,5 +1,6 @@
 import {
   createTask,
+  updateTask as updateTask_repo,
   getTasksForWorkspace as getTasksForWorkspace_repo,
 } from '../repository/task.repository.js';
 import type {
@@ -7,6 +8,7 @@ import type {
   Task,
   TaskPriority,
   GroupedTasks,
+  UpdateTask,
 } from '@taskmeup/shared';
 import { v7 } from 'uuid';
 import { UnprocessableEntityError } from '@taskmeup/shared';
@@ -68,4 +70,10 @@ export async function getTasksForWorkspace(workspaceId: string) {
     }));
 
   return formattedWorkspaceTasks;
+}
+
+export async function updateTask(updatedTask: UpdateTask) {
+  const isTaskUpdated = await updateTask_repo(updatedTask);
+
+  return isTaskUpdated;
 }

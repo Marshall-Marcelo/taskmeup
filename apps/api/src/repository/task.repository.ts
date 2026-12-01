@@ -1,5 +1,5 @@
 import { pool } from '../configs/db.js';
-import type { NewTask, Task_DB } from '@taskmeup/shared';
+import type { NewTask, Task_DB, UpdateTask } from '@taskmeup/shared';
 
 export async function createTask(
   newTask: NewTask,
@@ -93,4 +93,63 @@ export async function getTasksForWorkspace(
   return result.rows;
 }
 
-export async function getTasksForUser(userId: string) {}
+export async function updateTask(updatedTask: UpdateTask) {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `UPDATE tasks
+       SET task_name = $1, 
+          task_description = $2, 
+          status = $3, 
+          priority = $4, 
+          due_date = $5,
+          updated_at = NOW()
+       WHERE task_id = $6
+      `,
+      [
+        updatedTask.taskName,
+        updatedTask.taskDescription,
+        updatedTask.status,
+        updatedTask.priority,
+        updatedTask.dueDate,
+        updatedTask.taskId,
+      ],
+    );
+
+    await client.query(
+      `DELETE FROM task_assignments
+       WHERE task_id = $1
+      `,
+      [updatedTask.taskId],
+    );
+
+    const values: string[] = [];
+    const params: string[] = [];
+
+    updatedTask.members?.forEach((userId, index) => {
+      const offset = index * 2;
+      values.push(`($${offset + 1}, $${offset + 2})`);
+      params.push(updatedTask.taskId, userId);
+    });
+
+    if (params.length > 0) {
+      await client.query(
+        `INSERT INTO task_assignments(task_id, user_id)
+       VALUES ${values.join(', ')}`,
+        params,
+      );
+    }
+
+    await client.query('COMMIT');
+
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
