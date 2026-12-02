@@ -14,15 +14,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
+import { useAuth } from '@/features/auth';
 import { useGetWorkspaces } from '@/features/workspace/hooks/useWorkspace';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
-
 type Props = {
   className?: string;
 };
 
 const HeaderBar = ({ className }: Props) => {
   const { data: workspaces, isPending } = useGetWorkspaces();
+  const auth = useAuth();
 
   if (isPending || !workspaces) return <Spinner />;
 
@@ -31,7 +32,9 @@ const HeaderBar = ({ className }: Props) => {
       className={cn('shadow-xl p-4 flex flex-row justify-between', className)}
     >
       <HeaderDropdown workspaces={workspaces} />
-      HeaderBar
+      <div>
+        Hi, <span className="font-semibold">{auth.user?.firstName}</span>
+      </div>
     </div>
   );
 };

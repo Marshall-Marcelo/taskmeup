@@ -7,10 +7,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { ItemGroup } from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskDisplay } from '@/features/task';
 import { useGetWorkspaceTasks } from '@/features/task/hooks/useTask';
+import InviteMemberDialog from '@/features/workspace/components/InviteMemberDialog';
+import MemberDisplay from '@/features/workspace/components/MemberDisplay';
 import NewTaskDialog from '@/features/workspace/components/NewTaskDialog';
 import {
   useGetWorkspaceDetails,
@@ -22,7 +25,6 @@ type Props = {
 };
 
 const SelectedWorkspacePage = ({ workspaceId }: Props) => {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
   const {
@@ -78,8 +80,6 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
               <CardTitle className="flex flex-row items-center justify-between">
                 <span>Tasks</span>
                 <NewTaskDialog
-                  isDialogOpen={isDialogOpen}
-                  setIsDialogOpen={setIsDialogOpen}
                   members={workspaceMembers}
                   isFetchingMembers={isFetchingMembers}
                 />
@@ -220,10 +220,18 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
         <TabsContent value="members">
           <Card>
             <CardHeader>
-              <CardTitle>Members</CardTitle>
-              <CardDescription>Members</CardDescription>
+              <CardTitle className="flex flex-row items-center justify-between">
+                <span>Members</span>
+                <InviteMemberDialog />
+              </CardTitle>
             </CardHeader>
-            <CardContent>Members</CardContent>
+            <CardContent>
+              <ItemGroup>
+                {workspaceMembers?.map((member) => (
+                  <MemberDisplay key={member.userId} member={member} />
+                ))}
+              </ItemGroup>
+            </CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="settings">

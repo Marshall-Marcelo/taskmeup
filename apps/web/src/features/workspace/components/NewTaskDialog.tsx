@@ -49,22 +49,16 @@ import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 import { formatHumanReadableDate } from '@/lib/date';
 
 type Props = {
-  isDialogOpen: boolean;
-  setIsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   members: WorkspaceMembers[] | undefined;
   isFetchingMembers: boolean;
 };
 
-const NewTaskDialog = ({
-  isDialogOpen,
-  setIsDialogOpen,
-  members,
-  isFetchingMembers,
-}: Props) => {
+const NewTaskDialog = ({ members, isFetchingMembers }: Props) => {
   const { workspaceId } = useWorkspaceContext();
   const { mutate: createNewTask, isPending: isCreatingTask } =
     useCreateNewTask(workspaceId);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [selectedMembers, setSelectedMembers] = useState<SelectedTaskMembers[]>(
     [],
   );
@@ -123,7 +117,7 @@ const NewTaskDialog = ({
       createNewTask(newTask, {
         onSuccess: (data) => {
           handleFormReset();
-          setIsDialogOpen(false);
+          setIsOpen(false);
           toast.success(data.message);
         },
         onError: (data) => {
@@ -157,7 +151,16 @@ const NewTaskDialog = ({
   }));
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        setIsOpen(open);
+
+        if (!open) {
+          handleFormReset();
+        }
+      }}
+    >
       <DialogTrigger
         render={
           <Button className={'w-fit'} variant="outline">
