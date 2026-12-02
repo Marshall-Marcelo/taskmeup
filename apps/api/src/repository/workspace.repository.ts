@@ -47,12 +47,12 @@ export async function createWorkspace(
 
 export async function validateMembership(userId: string, workspaceId: string) {
   const result = await pool.query(
-    `SELECT 1 FROM workspace_members
+    `SELECT role FROM workspace_members
      WHERE workspace_id = $1 and user_id = $2`,
     [workspaceId, userId],
   );
 
-  return (result.rowCount ?? 0) > 0;
+  return result.rows[0].role;
 }
 
 export async function validateMemberRole(userId: string, workspaceId: string) {

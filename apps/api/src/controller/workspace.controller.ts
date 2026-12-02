@@ -51,6 +51,24 @@ export async function getWorkspaceDetailsController(
   }
 }
 
+export async function getWorkspaceRoleController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const workspaceRole = req.role;
+
+    if (!workspaceRole) {
+      throw new UnauthorizedError('Invalid Permissions');
+    }
+
+    res.status(200).json(workspaceRole);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getWorkspacesController(
   req: Request,
   res: Response,

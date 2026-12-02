@@ -51,6 +51,17 @@ class WorkspaceService extends ApiService {
 
     return data;
   }
+
+  async getWorkspaceRole(workspaceId: string): Promise<string> {
+    const data: string = await this.handleFetch(
+      `/workspace/${workspaceId}/role`,
+      {
+        method: 'GET',
+      },
+    );
+
+    return data;
+  }
 }
 
 export const workspaceService = new WorkspaceService();

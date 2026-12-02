@@ -47,11 +47,13 @@ export function validateWorkspaceId(source: WorkspaceIdSource) {
         throw new UnauthorizedError('Unauthorized');
       }
 
-      const isValidMember = await verifyMembership(userId, workspaceId);
+      const role = await verifyMembership(userId, workspaceId);
 
-      if (!isValidMember) {
+      if (!role) {
         throw new ForbiddenError('Unauthorized');
       }
+
+      req.role = role;
 
       next();
     } catch (error) {

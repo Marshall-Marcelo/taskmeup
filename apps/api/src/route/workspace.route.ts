@@ -5,6 +5,7 @@ import {
   getWorkspaceDetailsController,
   getWorkspacesController,
   getWorkspaceMembersController,
+  getWorkspaceRoleController,
 } from '../controller/workspace.controller.js';
 import { verifyAccessToken } from '../middleware/auth.middleware.js';
 import {
@@ -24,6 +25,12 @@ router.get(
   verifyAccessToken,
   validateWorkspaceId('params'),
   getWorkspaceMembersController,
+);
+router.get(
+  '/:workspaceId/role',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  getWorkspaceRoleController,
 );
 
 // General Routes

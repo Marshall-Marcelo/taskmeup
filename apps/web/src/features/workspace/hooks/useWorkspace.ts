@@ -37,3 +37,10 @@ export function useGetWorkspaceMembers(
     enabled: currentTab === 'tasks' || currentTab === 'members',
   });
 }
+
+export function useGetWorkspaceRole(workspaceId: string) {
+  return useQuery({
+    queryKey: queryKeys.user.role(workspaceId),
+    queryFn: () => workspaceService.getWorkspaceRole(workspaceId),
+  });
+}
