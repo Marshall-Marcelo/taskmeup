@@ -4,8 +4,10 @@ import {
   getWorkspaceDetails,
   getWorkspaces,
   getWorkspaceMembers,
+  inviteUserToWorkspace,
 } from '../service/workspace.service.js';
 import { UnauthorizedError, BadRequestError } from '@taskmeup/shared';
+import { v7 } from 'uuid';
 
 export async function createNewWorkspaceController(
   req: Request,
@@ -104,6 +106,39 @@ export async function getWorkspaceMembersController(
     const workspaceMembers = await getWorkspaceMembers(workspaceId);
 
     res.status(200).json(workspaceMembers);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function inviteUserToWorkspaceController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const inviterId = req.userId;
+    const { workspaceId } = req.params;
+
+    if (!inviterId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    if (!workspaceId || Array.isArray(workspaceId)) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    const { userEmailOrIdInput } = req.body;
+    const invitationId = v7();
+
+    await inviteUserToWorkspace(
+      userEmailOrIdInput,
+      workspaceId,
+      invitationId,
+      inviterId,
+    );
+
+    res.status(201).json({ message: 'User invite sent' });
   } catch (error) {
     next(error);
   }

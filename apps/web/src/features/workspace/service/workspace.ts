@@ -1,4 +1,5 @@
 import type {
+  MessageResponse,
   NewWorkspaceResponse,
   Workspace,
   WorkspaceList,
@@ -58,6 +59,18 @@ class WorkspaceService extends ApiService {
       {
         method: 'GET',
       },
+    );
+
+    return data;
+  }
+
+  async inviteUser(
+    workspaceId: string,
+    userEmailOrIdInput: string,
+  ): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/workspace/${workspaceId}/invite`,
+      { method: 'POST', body: JSON.stringify({ userEmailOrIdInput }) },
     );
 
     return data;

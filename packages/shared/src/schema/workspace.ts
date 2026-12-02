@@ -8,12 +8,14 @@ export const NewWorkspaceSchema = z.object({
     .trim(),
 });
 
-export const InviteMemberSchema = z
-  .string()
-  .trim()
-  .min(1, 'Please enter an email address or User ID')
-  .refine(
-    (value) =>
-      z.email().safeParse(value).success || z.uuid().safeParse(value).success,
-    'Enter a valid email address or user ID.',
-  );
+export const InviteMemberSchema = z.object({
+  userEmailOrIdInput: z
+    .string()
+    .trim()
+    .min(1, 'Please enter an email address or User ID')
+    .refine(
+      (value) =>
+        z.email().safeParse(value).success || z.uuid().safeParse(value).success,
+      'Enter a valid email address or user ID.',
+    ),
+});

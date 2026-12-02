@@ -1,6 +1,7 @@
 import { InviteMemberSchema } from '@taskmeup/shared';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -13,20 +14,38 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import { useInviteUser } from '@/features/workspace/hooks/useWorkspace';
+import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 const InviteMemberDialog = () => {
+  const { workspaceId } = useWorkspaceContext();
   const [isOpen, setIsOpen] = useState(false);
   const [userInput, setUserInput] = useState<string>('');
   const [error, setError] = useState('');
 
+  const { mutate: inviteUser, isPending: isInvitingUser } =
+    useInviteUser(workspaceId);
+
   const handleSubmit = () => {
-    const result = InviteMemberSchema.safeParse(userInput);
+    const result = InviteMemberSchema.safeParse({
+      userEmailOrIdInput: userInput,
+    });
 
     if (!result.success) {
       setError(result.error.issues[0].message);
       return;
     }
 
-    console.log(result.data);
+    const { userEmailOrIdInput } = result.data;
+
+    inviteUser(userEmailOrIdInput, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+      },
+      onError: (data) => {
+        toast.error(data.message);
+      },
+    });
 
     setError('');
     setUserInput('');
@@ -66,8 +85,12 @@ const InviteMemberDialog = () => {
         </Field>
         {error && <FieldError>{error}</FieldError>}
         <DialogFooter>
-          <Button onClick={handleSubmit} className="w-fit ml-auto px-6">
-            Submit
+          <Button
+            disabled={isInvitingUser}
+            onClick={handleSubmit}
+            className="w-fit ml-auto px-6"
+          >
+            {isInvitingUser ? <Spinner /> : 'Submit'}
           </Button>
         </DialogFooter>
       </DialogContent>

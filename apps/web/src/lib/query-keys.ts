@@ -14,6 +14,9 @@ export const queryKeys = {
 
     members: (workspaceId: string) =>
       [...queryKeys.workspace.all(), 'members', workspaceId] as const,
+
+    invites: (workspaceId: string) =>
+      [...queryKeys.workspace.all(), 'invites', workspaceId] as const,
   },
 
   task: {

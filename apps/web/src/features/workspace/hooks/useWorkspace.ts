@@ -44,3 +44,15 @@ export function useGetWorkspaceRole(workspaceId: string) {
     queryFn: () => workspaceService.getWorkspaceRole(workspaceId),
   });
 }
+
+export function useInviteUser(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userEmailOrIdInput: string) =>
+      workspaceService.inviteUser(workspaceId, userEmailOrIdInput),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspace.invites(workspaceId),
+      }),
+  });
+}

@@ -6,6 +6,7 @@ import {
   getWorkspaceDetails as getWorkspaceDetails_repo,
   getWorkspaces as getWorkspaces_repo,
   getWorkspaceMembers as getWorkspaceMembers_repo,
+  inviteUser,
 } from '../repository/workspace.repository.js';
 import { v7 } from 'uuid';
 import { NotFoundError, UnprocessableEntityError } from '@taskmeup/shared';
@@ -96,4 +97,20 @@ export async function getWorkspaceMembers(workspaceId: string) {
   );
 
   return parsedWorkspaceMembers;
+}
+
+export async function inviteUserToWorkspace(
+  userEmailOrIdInput: string,
+  workspaceId: string,
+  invitationId: string,
+  inviterId: string,
+) {
+  const isInvited = await inviteUser(
+    userEmailOrIdInput,
+    workspaceId,
+    invitationId,
+    inviterId,
+  );
+
+  return isInvited;
 }

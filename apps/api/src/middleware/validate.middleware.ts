@@ -61,3 +61,27 @@ export function validateWorkspaceId(source: WorkspaceIdSource) {
     }
   };
 }
+
+type Roles = 'member' | 'moderator' | 'owner';
+
+export function validateRole(validRole: Roles[]) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const role = req.role;
+
+      if (!role) {
+        throw new UnauthorizedError('Authorized');
+      }
+
+      const authorized = validRole.includes(role as Roles);
+
+      if (!authorized) {
+        throw new ForbiddenError('Unauthorized');
+      }
+
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}

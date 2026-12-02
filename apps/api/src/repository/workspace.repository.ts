@@ -5,6 +5,7 @@ import type {
   WorkspaceList_DB,
   WorkspaceMembers_DB,
 } from '@taskmeup/shared';
+import { NotFoundError, ConflictError } from '@taskmeup/shared';
 
 // Add query related message group creation here
 export async function createWorkspace(
@@ -110,4 +111,53 @@ export async function getWorkspaceMembers(
   );
 
   return result.rows;
+}
+
+export async function inviteUser(
+  userEmailOrIdInput: string,
+  workspaceId: string,
+  invitationId: string,
+  inviterId: string,
+) {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const userResult = await client.query(
+      `SELECT user_id FROM users
+       WHERE user_id::text = $1 OR email = $1`,
+      [userEmailOrIdInput],
+    );
+
+    if (userResult.rows.length === 0) {
+      throw new NotFoundError('User does not exist');
+    }
+
+    const invitedUserId = userResult.rows[0].user_id;
+
+    const doesInviteExist = await client.query(
+      `SELECT 1 FROM workspace_invitations
+       WHERE workspace_id = $1 AND invited_user_id = $2 AND status != 'denied'`,
+      [workspaceId, invitedUserId],
+    );
+
+    if ((doesInviteExist.rowCount ?? 0) > 0) {
+      throw new ConflictError('Invite already exists');
+    }
+
+    await client.query(
+      `INSERT INTO workspace_invitations(invitation_id, workspace_id, invited_user_id, invited_by)
+       VALUES($1, $2, $3, $4)`,
+      [invitationId, workspaceId, invitedUserId, inviterId],
+    );
+
+    await client.query('COMMIT');
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
