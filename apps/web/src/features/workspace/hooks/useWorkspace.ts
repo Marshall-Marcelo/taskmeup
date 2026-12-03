@@ -56,3 +56,10 @@ export function useInviteUser(workspaceId: string) {
       }),
   });
 }
+
+export function useGetUserInvites() {
+  return useQuery({
+    queryKey: queryKeys.user.invites(),
+    queryFn: () => workspaceService.getWorkspaceInvites(),
+  });
+}

@@ -5,6 +5,9 @@ import {
   getWorkspaces,
   getWorkspaceMembers,
   inviteUserToWorkspace,
+  getUserWorkspaceInvites,
+  denyWorkspaceInvite,
+  acceptWorkspaceInvite,
 } from '../service/workspace.service.js';
 import { UnauthorizedError, BadRequestError } from '@taskmeup/shared';
 import { v7 } from 'uuid';
@@ -139,6 +142,71 @@ export async function inviteUserToWorkspaceController(
     );
 
     res.status(201).json({ message: 'User invite sent' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getUserWorkspaceInvitesController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    const workspaceInvites = await getUserWorkspaceInvites(userId);
+
+    res.status(200).json(workspaceInvites);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function denyWorkspaceInviteController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { invitationId } = req.body;
+
+    if (!invitationId) {
+      throw new BadRequestError('Incomplete data');
+    }
+
+    await denyWorkspaceInvite(invitationId);
+
+    res.status(204).json({ message: 'Declined successfully' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function acceptWorkspaceInviteController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.userId;
+    const { invitationId, workspaceId } = req.body;
+
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    if (!invitationId || !workspaceId) {
+      throw new BadRequestError('Incomplete Data');
+    }
+
+    await acceptWorkspaceInvite(invitationId, workspaceId, userId);
+
+    res.status(201).json({ message: 'Workspace invitation accepted' });
   } catch (error) {
     next(error);
   }

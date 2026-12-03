@@ -2,6 +2,7 @@ import type {
   MessageResponse,
   NewWorkspaceResponse,
   Workspace,
+  WorkspaceInvite,
   WorkspaceList,
   WorkspaceMembers,
 } from '@taskmeup/shared';
@@ -71,6 +72,17 @@ class WorkspaceService extends ApiService {
     const data: MessageResponse = await this.handleFetch(
       `/workspace/${workspaceId}/invite`,
       { method: 'POST', body: JSON.stringify({ userEmailOrIdInput }) },
+    );
+
+    return data;
+  }
+
+  async getWorkspaceInvites(): Promise<WorkspaceInvite[]> {
+    const data: WorkspaceInvite[] = await this.handleFetch(
+      `/workspace/invites`,
+      {
+        method: 'GET',
+      },
     );
 
     return data;

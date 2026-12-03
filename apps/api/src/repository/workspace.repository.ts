@@ -2,6 +2,7 @@ import { pool } from '../configs/db.js';
 import type {
   NewWorkspace,
   Workspace_DB,
+  WorkspaceInvite_DB,
   WorkspaceList_DB,
   WorkspaceMembers_DB,
 } from '@taskmeup/shared';
@@ -136,6 +137,10 @@ export async function inviteUser(
 
     const invitedUserId = userResult.rows[0].user_id;
 
+    if (invitedUserId === inviterId) {
+      throw new ConflictError('You cannot invite yourself!');
+    }
+
     const doesInviteExist = await client.query(
       `SELECT 1 FROM workspace_invitations
        WHERE workspace_id = $1 AND invited_user_id = $2 AND status != 'denied'`,
@@ -150,6 +155,80 @@ export async function inviteUser(
       `INSERT INTO workspace_invitations(invitation_id, workspace_id, invited_user_id, invited_by)
        VALUES($1, $2, $3, $4)`,
       [invitationId, workspaceId, invitedUserId, inviterId],
+    );
+
+    await client.query('COMMIT');
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function getUserWorkspaceInvites(
+  userId: string,
+): Promise<WorkspaceInvite_DB[]> {
+  const result = await pool.query<WorkspaceInvite_DB>(
+    `SELECT wi.invitation_id, w.workspace_id, wi.status, wi.created_at,
+          JSON_BUILD_OBJECT(
+            'userId', u.user_id,
+            'firstName', u.first_name,
+            'lastName', u.last_name
+          ) as "invitedBy",
+          JSON_BUILD_OBJECT(
+            'workspaceId', w.workspace_id,
+            'workspaceName', w.workspace_name
+          ) as "workspace"
+        FROM workspace_invitations wi
+        LEFT JOIN workspace w
+          ON w.workspace_id = wi.workspace_id
+        LEFT JOIN users u
+          ON wi.invited_by = u.user_id
+        WHERE wi.invited_user_id = $1 AND wi.status = 'pending'
+        ORDER BY wi.created_at ASC;
+      `,
+    [userId],
+  );
+
+  return result.rows;
+}
+
+export async function denyWorkspaceInvite(invitationId: string) {
+  const result = await pool.query(
+    ` UPDATE workspace_invitations
+      SET status = 'denied'
+      WHERE invitation_id = $1
+    `,
+    [invitationId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function acceptWorkspaceInvite(
+  invitationId: string,
+  workspaceId: string,
+  userId: string,
+) {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `UPDATE workspace_invitations
+      set status = 'accepted'
+      WHERE invitation_id = $1
+      `,
+      [invitationId],
+    );
+
+    await client.query(
+      `INSERT INTO workspace_members(workspace_id, user_id)
+       VALUES($1, $2)`,
+      [workspaceId, userId],
     );
 
     await client.query('COMMIT');

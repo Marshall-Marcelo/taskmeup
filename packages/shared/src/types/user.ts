@@ -20,4 +20,10 @@ export interface User {
   lastOnlineAt: string | null;
 }
 
+export interface UserDisplayDetails {
+  userId: string;
+  firstName: string;
+  lastName: string;
+}
+
 export interface LoggedInUser extends Omit<User, 'password'> {}

@@ -1,12 +1,20 @@
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import {
+  BriefcasePlus,
   ClipboardPen,
   Ellipsis,
   Home,
-  // UserGroup,
+  MailPlus,
   MessageCircle,
 } from 'lucide-react';
+import { useState } from 'react';
+
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 type Props = {
   className?: string;
@@ -19,11 +27,6 @@ const navigationBarItems = [
     path: '/dashboard',
     name: 'dashboard',
   },
-  // {
-  //   icon: <UserGroup size={32} strokeWidth={1.5} />,
-  //   path: '/workspace',
-  //   name: 'workspace',
-  // },
   {
     icon: <MessageCircle size={32} strokeWidth={1.5} />,
     path: '/messages',
@@ -36,7 +39,25 @@ const navigationBarItems = [
   },
 ];
 
+const popoverMenuItems = [
+  {
+    icon: <MailPlus size={32} strokeWidth={1.5} />,
+    path: '/messages/requests',
+    name: 'Msg Reqs',
+  },
+  {
+    icon: <BriefcasePlus size={32} strokeWidth={1.5} />,
+    path: '/invites',
+    name: 'Invites',
+  },
+];
+
 const NavigationBar = ({ className, currentPath }: Props) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleClose = () => {
+    setIsOpen(false);
+  };
   return (
     <div
       className={cn(
@@ -51,13 +72,36 @@ const NavigationBar = ({ className, currentPath }: Props) => {
           path={item.path}
           name={item.name}
           currentlySelected={currentPath}
+          isDisplayName={false}
         />
       ))}
-      <NavigationBarItem
-        currentlySelected={currentPath}
-        icon={<Ellipsis />}
-        name="additonal"
-      />
+      <Popover
+        open={isOpen}
+        onOpenChange={(open) => {
+          setIsOpen(open);
+        }}
+      >
+        <PopoverTrigger>
+          <NavigationBarItem
+            currentlySelected={currentPath}
+            icon={<Ellipsis />}
+            name="additonal"
+            isDisplayName={false}
+          />
+        </PopoverTrigger>
+        <PopoverContent className="grid grid-cols-2 place-items-center auto-rows-fr">
+          {popoverMenuItems.map((item) => (
+            <NavigationBarItem
+              key={item.name}
+              icon={item.icon}
+              path={item.path}
+              name={item.name}
+              currentlySelected={currentPath}
+              closePopver={handleClose}
+            />
+          ))}
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };
@@ -67,6 +111,8 @@ interface NavigationBarItemProps {
   path?: string;
   name: string;
   currentlySelected?: string;
+  isDisplayName?: boolean;
+  closePopver?: () => void;
 }
 
 const NavigationBarItem = ({
@@ -74,16 +120,33 @@ const NavigationBarItem = ({
   path,
   name,
   currentlySelected,
+  isDisplayName = true,
+  closePopver,
 }: NavigationBarItemProps) => {
+  const formattedName = name.toUpperCase();
   return (
     <div
+      onClick={() => closePopver?.()}
       id={name}
       className={cn(
-        'p-4 rounded-xl transition-colors duration-200 ease-in-out',
+        'p-4 rounded-xl transition-colors duration-200 ease-in-out w-full',
         currentlySelected === path && 'bg-primary text-white',
       )}
     >
-      <Link to={path}>{icon}</Link>
+      <Link className="flex flex-col gap-2 items-center" to={path}>
+        {icon}
+        {isDisplayName && (
+          <span
+            className={cn(
+              'text-xs text-muted-foreground',
+              currentlySelected === path &&
+                'bg-primary text-white  transition-colors duration-200 ease-in-out',
+            )}
+          >
+            {formattedName}
+          </span>
+        )}
+      </Link>
     </div>
   );
 };

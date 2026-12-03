@@ -1,3 +1,5 @@
+import type { UserDisplayDetails } from './user';
+
 export interface Workspace {
   workspaceId: string;
   createdBy: string;
@@ -45,4 +47,24 @@ export interface WorkspaceList {
 export interface WorkspaceList_DB {
   workspace_id: string;
   workspace_name: string;
+}
+
+type WorkspaceInviteStatus = 'pending' | 'denied' | 'accepted';
+
+export interface WorkspaceInvite {
+  invitationId: string;
+  workspaceId: string;
+  workspace: WorkspaceList;
+  invitedBy: UserDisplayDetails;
+  status: WorkspaceInviteStatus;
+  createdAt: string;
+}
+
+export interface WorkspaceInvite_DB {
+  invitation_id: string;
+  workspace_id: string;
+  workspace: WorkspaceList;
+  invitedBy: UserDisplayDetails;
+  status: WorkspaceInviteStatus;
+  created_at: string;
 }

@@ -7,6 +7,9 @@ import {
   getWorkspaces as getWorkspaces_repo,
   getWorkspaceMembers as getWorkspaceMembers_repo,
   inviteUser,
+  getUserWorkspaceInvites as getUserWorkspaceInvites_repo,
+  acceptWorkspaceInvite as acceptWorkspaceInvite_repo,
+  denyWorkspaceInvite as denyWorkspaceInvite_repo,
 } from '../repository/workspace.repository.js';
 import { v7 } from 'uuid';
 import { NotFoundError, UnprocessableEntityError } from '@taskmeup/shared';
@@ -14,6 +17,7 @@ import type {
   Workspace,
   WorkspaceList,
   WorkspaceMembers,
+  WorkspaceInvite,
 } from '@taskmeup/shared';
 
 export async function createNewWorkspace(
@@ -113,4 +117,39 @@ export async function inviteUserToWorkspace(
   );
 
   return isInvited;
+}
+
+export async function getUserWorkspaceInvites(
+  userId: string,
+): Promise<WorkspaceInvite[]> {
+  const workspaceInvites = await getUserWorkspaceInvites_repo(userId);
+
+  return workspaceInvites.map((invite) => ({
+    invitationId: invite.invitation_id,
+    workspaceId: invite.workspace_id,
+    createdAt: invite.created_at,
+    status: invite.status,
+    workspace: invite.workspace,
+    invitedBy: invite.invitedBy,
+  }));
+}
+
+export async function denyWorkspaceInvite(invitationId: string) {
+  const isDenied = await denyWorkspaceInvite_repo(invitationId);
+
+  return isDenied;
+}
+
+export async function acceptWorkspaceInvite(
+  invitationId: string,
+  workspaceId: string,
+  userId: string,
+) {
+  const isAccepted = await acceptWorkspaceInvite_repo(
+    invitationId,
+    workspaceId,
+    userId,
+  );
+
+  return isAccepted;
 }

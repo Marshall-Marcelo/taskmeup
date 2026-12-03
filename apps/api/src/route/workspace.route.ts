@@ -7,6 +7,9 @@ import {
   getWorkspaceMembersController,
   getWorkspaceRoleController,
   inviteUserToWorkspaceController,
+  getUserWorkspaceInvitesController,
+  denyWorkspaceInviteController,
+  acceptWorkspaceInviteController,
 } from '../controller/workspace.controller.js';
 import { verifyAccessToken } from '../middleware/auth.middleware.js';
 import {
@@ -21,6 +24,9 @@ const router: ExpressRouter = Router();
 // Static Routes
 router.post('/new', verifyAccessToken, createNewWorkspaceController);
 router.get('/list', verifyAccessToken, getWorkspacesController);
+router.get('/invites', verifyAccessToken, getUserWorkspaceInvitesController);
+router.patch('/decline', verifyAccessToken, denyWorkspaceInviteController);
+router.post('/accept', verifyAccessToken, acceptWorkspaceInviteController);
 
 // Nested Resource Routes
 router.get(
