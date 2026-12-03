@@ -1,4 +1,5 @@
-import React from 'react';
+import type { AcceptWorkspaceInvite } from '@taskmeup/shared';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -9,12 +10,46 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
-import { useGetUserInvites } from '@/features/workspace/hooks/useWorkspace';
+import {
+  useAcceptWorkspaceInvite,
+  useDenyWorkspaceInvite,
+  useGetUserInvites,
+} from '@/features/workspace/hooks/useWorkspace';
 import { formatHumanReadableDateWithTime } from '@/lib/date';
 
 const UserWorkspaceInvitesPage = () => {
   const { data: invites = [], isPending: isFetchingInvites } =
     useGetUserInvites();
+  const { mutate: acceptInvite, isPending: isAcceptingInvite } =
+    useAcceptWorkspaceInvite();
+  const { mutate: declineInvite, isPending: isDeclineInvite } =
+    useDenyWorkspaceInvite();
+
+  const handleDecline = (invitationId: string) => {
+    declineInvite(invitationId, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+      },
+      onError: (data) => {
+        toast.error(data.message);
+      },
+    });
+  };
+
+  const handleAccept = (invitationId: string, workspaceId: string) => {
+    const invitationDetails: AcceptWorkspaceInvite = {
+      invitationId,
+      workspaceId,
+    };
+    acceptInvite(invitationDetails, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+      },
+      onError: (data) => {
+        toast.error(data.message);
+      },
+    });
+  };
 
   if (isFetchingInvites) return <Spinner />;
 
@@ -43,10 +78,23 @@ const UserWorkspaceInvitesPage = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="justify-end gap-2">
-                  <Button className="px-6" variant={'destructive'}>
+                  <Button
+                    disabled={isAcceptingInvite || isDeclineInvite}
+                    onClick={() => handleDecline(invite.invitationId)}
+                    className="px-6"
+                    variant={'destructive'}
+                  >
                     Decline
                   </Button>
-                  <Button className="px-6">Accept</Button>
+                  <Button
+                    disabled={isAcceptingInvite || isDeclineInvite}
+                    onClick={() =>
+                      handleAccept(invite.invitationId, invite.workspaceId)
+                    }
+                    className="px-6"
+                  >
+                    Accept
+                  </Button>
                 </CardFooter>
               </Card>
             );

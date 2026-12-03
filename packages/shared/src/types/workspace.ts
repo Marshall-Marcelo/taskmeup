@@ -68,3 +68,8 @@ export interface WorkspaceInvite_DB {
   status: WorkspaceInviteStatus;
   created_at: string;
 }
+
+export interface AcceptWorkspaceInvite {
+  invitationId: string;
+  workspaceId: string;
+}

@@ -181,7 +181,7 @@ export async function denyWorkspaceInviteController(
 
     await denyWorkspaceInvite(invitationId);
 
-    res.status(204).json({ message: 'Declined successfully' });
+    res.status(200).json({ message: 'Declined successfully' });
   } catch (error) {
     next(error);
   }

@@ -1,4 +1,5 @@
 import type {
+  AcceptWorkspaceInvite,
   MessageResponse,
   NewWorkspaceResponse,
   Workspace,
@@ -84,6 +85,29 @@ class WorkspaceService extends ApiService {
         method: 'GET',
       },
     );
+
+    return data;
+  }
+
+  async declineWorkspaceInvite(invitationId: string): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(`/workspace/decline`, {
+      method: 'PATCH',
+      body: JSON.stringify({ invitationId }),
+    });
+
+    return data;
+  }
+
+  async acceptWorkspaceInvite(
+    invitationDetails: AcceptWorkspaceInvite,
+  ): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(`/workspace/accept`, {
+      method: 'POST',
+      body: JSON.stringify({
+        workspaceId: invitationDetails.workspaceId,
+        invitationId: invitationDetails.invitationId,
+      }),
+    });
 
     return data;
   }

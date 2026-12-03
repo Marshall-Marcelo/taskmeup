@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AcceptWorkspaceInvite } from '@taskmeup/shared';
 
 import { workspaceService } from '@/features/workspace/service/workspace';
 import { queryKeys } from '@/lib/query-keys';
@@ -61,5 +62,28 @@ export function useGetUserInvites() {
   return useQuery({
     queryKey: queryKeys.user.invites(),
     queryFn: () => workspaceService.getWorkspaceInvites(),
+  });
+}
+
+export function useDenyWorkspaceInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (invitationId: string) =>
+      workspaceService.declineWorkspaceInvite(invitationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.invites() });
+    },
+  });
+}
+
+export function useAcceptWorkspaceInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (invitationDetails: AcceptWorkspaceInvite) =>
+      workspaceService.acceptWorkspaceInvite(invitationDetails),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.invites() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.workspace.list() });
+    },
   });
 }
