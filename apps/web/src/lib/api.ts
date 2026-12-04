@@ -1,3 +1,4 @@
+import { refreshAccessToken } from '@/lib/auth-refresh';
 const baseUrl = import.meta.env.VITE_API_URL;
 
 class ApiService {
@@ -19,7 +20,7 @@ class ApiService {
       let response = await request();
 
       if (response.status === 401) {
-        await this.refreshAccessToken();
+        await refreshAccessToken();
         response = await request();
       }
 
@@ -35,17 +36,6 @@ class ApiService {
       }
 
       throw error;
-    }
-  }
-
-  private async refreshAccessToken() {
-    const response = await fetch(`${baseUrl}/auth/refresh`, {
-      credentials: 'include',
-      method: 'POST',
-    });
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.message);
     }
   }
 }

@@ -158,7 +158,7 @@ export async function inviteUser(
     );
 
     await client.query('COMMIT');
-    return true;
+    return invitedUserId;
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

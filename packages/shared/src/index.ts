@@ -7,3 +7,5 @@ export * from './types/task.js';
 export * from './schema/user.js';
 export * from './schema/workspace.js';
 export * from './schema/task.js';
+
+export * from './socket/socket.types.js';

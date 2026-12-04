@@ -1,4 +1,5 @@
 import { useAuth } from '@/features/auth';
+import { useNotificationSocket } from '@/hooks/useNotificationTest';
 import { useSocket } from '@/hooks/useSocket';
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 export function SocketProvider({ children }: Props) {
   const { isAuthenticated } = useAuth();
   useSocket(isAuthenticated);
+  useNotificationSocket();
 
   return <>{children}</>;
 }

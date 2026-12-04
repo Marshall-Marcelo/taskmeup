@@ -19,6 +19,7 @@ import type {
   WorkspaceMembers,
   WorkspaceInvite,
 } from '@taskmeup/shared';
+import { sendNotification } from '../configs/socket.js';
 
 export async function createNewWorkspace(
   workspaceName: string,
@@ -109,14 +110,16 @@ export async function inviteUserToWorkspace(
   invitationId: string,
   inviterId: string,
 ) {
-  const isInvited = await inviteUser(
+  const invitedUserId = await inviteUser(
     userEmailOrIdInput,
     workspaceId,
     invitationId,
     inviterId,
   );
 
-  return isInvited;
+  sendNotification(invitedUserId, 'You have been invited');
+
+  return invitedUserId;
 }
 
 export async function getUserWorkspaceInvites(

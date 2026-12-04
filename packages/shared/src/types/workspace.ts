@@ -1,4 +1,4 @@
-import type { UserDisplayDetails } from './user';
+import type { UserDisplayDetails } from './user.js';
 
 export interface Workspace {
   workspaceId: string;
