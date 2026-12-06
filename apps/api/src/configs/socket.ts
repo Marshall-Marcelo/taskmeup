@@ -41,8 +41,6 @@ export function initializeSocket(httpServer: HttpServer) {
 
     socket.join(`user:${userId}`);
 
-    console.log(userId);
-
     socket.on('disconnect', () => {
       console.log('User disconnected', socket.id);
     });
@@ -57,8 +55,4 @@ export function getIO() {
   }
 
   return io;
-}
-
-export function sendNotification(userId: string, message: string) {
-  getIO().to(`user:${userId}`).emit('notification:new', message);
 }

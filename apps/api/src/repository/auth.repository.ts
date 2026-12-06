@@ -1,5 +1,6 @@
 import { pool } from '../configs/db.js';
-import type { NewUser, User_DB } from '@taskmeup/shared';
+import type { PoolClient } from 'pg';
+import type { NewUser, User_DB, UserDisplayDetails } from '@taskmeup/shared';
 
 export async function createUser(
   userId: string,
@@ -74,4 +75,18 @@ export async function getUserWithId(userId: string): Promise<User_DB | null> {
   );
 
   return result.rows[0] ?? null;
+}
+
+export async function getDisplayUserDetails(
+  userId: string,
+  client?: PoolClient,
+): Promise<UserDisplayDetails | undefined> {
+  const db = client ?? pool;
+  const result = await db.query<UserDisplayDetails>(
+    `SELECT user_id as "userId", first_name as "firstName", last_name as "lastName" FROM users
+       WHERE user_id = $1`,
+    [userId],
+  );
+
+  return result.rows[0];
 }

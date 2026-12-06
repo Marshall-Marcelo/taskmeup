@@ -1,5 +1,5 @@
 import { useAuth } from '@/features/auth';
-import { useNotificationSocket } from '@/hooks/useNotificationTest';
+import { useNotificationSocket } from '@/hooks/useNotification';
 import { useSocket } from '@/hooks/useSocket';
 
 type Props = {

@@ -7,6 +7,8 @@ import type {
   WorkspaceMembers_DB,
 } from '@taskmeup/shared';
 import { NotFoundError, ConflictError } from '@taskmeup/shared';
+import { createNotification } from './notification.repository.js';
+import { getDisplayUserDetails } from './auth.repository.js';
 
 // Add query related message group creation here
 export async function createWorkspace(
@@ -157,8 +159,25 @@ export async function inviteUser(
       [invitationId, workspaceId, invitedUserId, inviterId],
     );
 
+    const inviterDetails = await getDisplayUserDetails(inviterId, client);
+
+    if (!inviterDetails) {
+      throw new ConflictError('Error in getting inviter');
+    }
+
+    const notification = await createNotification(
+      client,
+      invitedUserId,
+      inviterDetails.userId,
+      'workspace_invitation',
+      'Workspace Invitation',
+      `You have received a workspace invitation from ${inviterDetails.firstName} ${inviterDetails.lastName}`,
+      'workspace_invitation',
+      invitationId,
+    );
+
     await client.query('COMMIT');
-    return invitedUserId;
+    return notification;
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

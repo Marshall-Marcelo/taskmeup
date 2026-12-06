@@ -12,14 +12,20 @@ import {
   denyWorkspaceInvite as denyWorkspaceInvite_repo,
 } from '../repository/workspace.repository.js';
 import { v7 } from 'uuid';
-import { NotFoundError, UnprocessableEntityError } from '@taskmeup/shared';
+import {
+  ConflictError,
+  NotFoundError,
+  UnprocessableEntityError,
+} from '@taskmeup/shared';
 import type {
   Workspace,
   WorkspaceList,
   WorkspaceMembers,
   WorkspaceInvite,
 } from '@taskmeup/shared';
-import { sendNotification } from '../configs/socket.js';
+import { parseNotification } from '../utils/parse.js';
+import { getNotification } from '../repository/notification.repository.js';
+import { sendNotification } from '../socket/handlers/notification.handler.js';
 
 export async function createNewWorkspace(
   workspaceName: string,
@@ -110,16 +116,31 @@ export async function inviteUserToWorkspace(
   invitationId: string,
   inviterId: string,
 ) {
-  const invitedUserId = await inviteUser(
+  const createdNotification = await inviteUser(
     userEmailOrIdInput,
     workspaceId,
     invitationId,
     inviterId,
   );
 
-  sendNotification(invitedUserId, 'You have been invited');
+  if (!createdNotification) {
+    throw new ConflictError('Error in notification retrieval');
+  }
 
-  return invitedUserId;
+  const notificationDetails = await getNotification(
+    createdNotification?.notification_id,
+    createdNotification?.user_id,
+  );
+
+  if (!notificationDetails) {
+    throw new ConflictError('Error in notification retrieval');
+  }
+
+  const parsedNotification = parseNotification(notificationDetails);
+
+  sendNotification(parsedNotification.userId, parsedNotification);
+
+  return true;
 }
 
 export async function getUserWorkspaceInvites(

@@ -1,5 +1,7 @@
+import type { Notification } from '../types/notification.js';
+
 export interface ServerToClientEvents {
-  'notification:new': (message: string) => void;
+  'notification:new': (notification: Notification) => void;
 }
 
 export interface ClientToServerEvents {}
