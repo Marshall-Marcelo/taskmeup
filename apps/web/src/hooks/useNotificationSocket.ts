@@ -13,6 +13,9 @@ export function useNotificationSocket() {
       toast.success(notification.content);
 
       queryClient.invalidateQueries({ queryKey: queryKeys.user.invites() });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.user.notifications(),
+      });
     }
 
     socket.on('notification:new', handleNotification);

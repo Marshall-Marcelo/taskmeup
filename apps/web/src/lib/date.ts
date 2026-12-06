@@ -1,4 +1,4 @@
-import { differenceInCalendarDays,format } from 'date-fns';
+import { differenceInCalendarDays, format } from 'date-fns';
 
 type date = string | number | Date;
 type nullDate = string | number | Date | null;
@@ -30,5 +30,5 @@ export function formatDeadline(dueDate: nullDate) {
     return 'Due Tomorrow';
   }
 
-  return `Due in ${daysRemaining} days`;
+  return `Due in ${daysRemaining} day/s`;
 }

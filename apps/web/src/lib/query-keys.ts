@@ -3,6 +3,7 @@ export const queryKeys = {
     current: () => ['currentUser'] as const,
     invites: () => ['user-invites'] as const,
     role: (workspaceId: string) => ['role', workspaceId] as const,
+    notifications: () => ['notifications-list'] as const,
   },
 
   workspace: {

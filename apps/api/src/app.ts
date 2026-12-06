@@ -7,6 +7,7 @@ import { errorMiddleware } from './middleware/error.middleware.js';
 import authRoutes from './route/auth.route.js';
 import workspaceRoutes from './route/workspace.route.js';
 import taskRoutes from './route/task.route.js';
+import notificationRoutes from './route/notification.route.js';
 
 export function buildApp(): Application {
   const app = express();
@@ -35,6 +36,7 @@ export function buildApp(): Application {
   app.use('/auth', authRoutes);
   app.use('/task', taskRoutes);
   app.use('/workspace', workspaceRoutes);
+  app.use('/notification', notificationRoutes);
 
   app.use(errorMiddleware);
 
