@@ -48,6 +48,8 @@ export async function createNotification(
 
 export async function getUserNotifications(
   userId: string,
+  limit: number,
+  cursor?: string,
 ): Promise<Notification_DB[]> {
   const result = await pool.query<Notification_DB>(
     `SELECT 
@@ -61,8 +63,10 @@ export async function getUserNotifications(
      LEFT JOIN users u
         ON u.user_id = n.actor_id
      WHERE n.user_id = $1
-     ORDER BY n.created_at DESC`,
-    [userId],
+       AND ($2::uuid IS NULL OR n.notification_id < $2)
+     ORDER BY n.notification_id DESC
+     LIMIT $3`,
+    [userId, cursor ?? null, limit],
   );
 
   return result.rows;

@@ -1,4 +1,5 @@
 import type { UserDisplayDetails } from './user.js';
+import type { PaginatedResponse } from './data.js';
 
 export type NotificationType =
   | 'private_message'
@@ -44,3 +45,10 @@ export interface CreatedNotification {
   notification_id: string;
   user_id: string;
 }
+
+export type NotificationCursor = string | null;
+
+export type NotificationResponse = PaginatedResponse<
+  Notification,
+  NotificationCursor
+>;

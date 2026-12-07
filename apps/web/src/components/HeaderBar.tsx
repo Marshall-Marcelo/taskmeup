@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { Notification, WorkspaceList } from '@taskmeup/shared';
 import { cn } from 'cn';
 import { ArrowDown, Bell, Menu, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -35,19 +35,32 @@ import { useAuth } from '@/features/auth';
 import { useGetNotifications } from '@/features/user/hooks/useNotification';
 import { useGetWorkspaces } from '@/features/workspace/hooks/useWorkspace';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
-import { formatHumanReadableDateWithTime } from '@/lib/date';
+import { notificationTimeDateDisplay } from '@/lib/date';
 type Props = {
   className?: string;
 };
 
 const HeaderBar = ({ className }: Props) => {
-  const { data: workspaces, isPending } = useGetWorkspaces();
-  const { data: notifications, isPending: isFetchingNotifications } =
-    useGetNotifications();
+  const { data: workspaces, isPending: isFetchingWorkspaces } =
+    useGetWorkspaces();
+  const {
+    data: paginatedNotifications,
+    isPending: isFetchingNotifications,
+    isError: isErrorFetchingNotifications,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGetNotifications();
   const auth = useAuth();
 
-  if (isPending || !workspaces || !notifications || isFetchingNotifications)
-    return <Spinner />;
+  const notifications =
+    paginatedNotifications?.pages.flatMap((page) => page.data) ?? [];
+
+  const fetchNextPageNotifications = () => {
+    fetchNextPage();
+  };
+
+  if (isFetchingWorkspaces || !workspaces) return <Spinner />;
 
   return (
     <div
@@ -55,7 +68,14 @@ const HeaderBar = ({ className }: Props) => {
     >
       <HeaderDropdown workspaces={workspaces} />
       <div className="flex gap-4">
-        <NotificationDrawer notifications={notifications} />
+        <NotificationDrawer
+          notifications={notifications}
+          fetchPage={fetchNextPageNotifications}
+          isFetchingNotifications={isFetchingNotifications}
+          isErrorFetchingNotifications={isErrorFetchingNotifications}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+        />
         <HeaderMenuDropdown firstName={auth.user?.firstName} />
       </div>
     </div>
@@ -158,9 +178,50 @@ const HeaderMenuDropdown = ({ firstName }: HeaderMenuDropdownProps) => {
 
 type NotificationDrawerProps = {
   notifications: Notification[];
+  fetchPage: () => void;
+  isFetchingNotifications: boolean;
+  isErrorFetchingNotifications: boolean;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
 };
 
-const NotificationDrawer = ({ notifications }: NotificationDrawerProps) => {
+const NotificationDrawer = ({
+  notifications,
+  fetchPage,
+  isFetchingNotifications,
+  isErrorFetchingNotifications,
+  hasNextPage,
+  isFetchingNextPage,
+}: NotificationDrawerProps) => {
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [observerElement, setObserverElement] = useState<HTMLDivElement | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!observerElement) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          console.log('Intersection:', entries[0].isIntersecting);
+
+          fetchPage();
+        }
+      },
+      {
+        root: scrollAreaRef.current,
+        rootMargin: '100px',
+        threshold: 0,
+      },
+    );
+
+    observer.observe(observerElement);
+
+    return () => observer.disconnect();
+  }, [observerElement, fetchPage, hasNextPage, isFetchingNextPage]);
+
+  if (isErrorFetchingNotifications) return <h1>An Error has occured</h1>;
+
   return (
     <Drawer swipeDirection="right">
       <DrawerTrigger nativeButton={false} render={<Bell />} />
@@ -175,19 +236,22 @@ const NotificationDrawer = ({ notifications }: NotificationDrawerProps) => {
             }
           />
         </DrawerHeader>
-        <ScrollArea className="h-[calc(100dvh-50px)]">
+        <ScrollArea ref={scrollAreaRef} className="h-[calc(100dvh-50px)]">
           <ItemGroup className="flex flex-col gap-2 p-4">
             {notifications.map((notification) => (
               <Item key={notification.notificationId} variant={'outline'}>
                 <ItemContent>
                   <ItemTitle>{notification.title}</ItemTitle>
                   <ItemDescription>{notification.content}</ItemDescription>
-                  <span className="self-end text-muted-foreground text-xs">
-                    {formatHumanReadableDateWithTime(notification.createdAt)}
+                  <span className="self-end text-xs">
+                    {notificationTimeDateDisplay(notification.createdAt)}
                   </span>
                 </ItemContent>
               </Item>
             ))}
+            <div ref={setObserverElement}>
+              {isFetchingNotifications && <Spinner />}
+            </div>
           </ItemGroup>
         </ScrollArea>
       </DrawerContent>

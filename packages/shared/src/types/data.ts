@@ -19,3 +19,8 @@ export interface GetWorkspaceResponse {
   workspace: Workspace;
   message: string;
 }
+
+export interface PaginatedResponse<T, C> {
+  data: T[];
+  nextCursor: C | null;
+}
