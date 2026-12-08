@@ -247,7 +247,7 @@ const NewTaskDialog = ({ members, isFetchingMembers }: Props) => {
                         <Select
                           onValueChange={(value) => {
                             const member = parsedMembers.find(
-                              (member) => (member.value = value as string),
+                              (member) => member.value === (value as string),
                             );
                             if (member) handleMemberSelect(member);
                           }}

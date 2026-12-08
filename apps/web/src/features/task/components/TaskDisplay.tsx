@@ -193,6 +193,11 @@ const TaskInformationDialog = ({
     setIsDialogOpen(false);
   };
 
+  const handleFormReset = () => {
+    form.reset();
+    setSelectedMembers(initialExistingMembers);
+  };
+
   const form = useForm({
     defaultValues: {
       taskId,
@@ -376,8 +381,10 @@ const TaskInformationDialog = ({
                             <Select
                               onValueChange={(value) => {
                                 const member = allMembers.find(
-                                  (member) => (member.value = value as string),
+                                  (member) =>
+                                    member.value === (value as string),
                                 );
+                                console.log(member, 'This member');
                                 if (member) handleMemberSelect(member);
                               }}
                             >
@@ -571,6 +578,7 @@ const TaskInformationDialog = ({
               <DialogFooter className="pt-7">
                 <Field className="justify-end" orientation={'horizontal'}>
                   <Button
+                    onClick={handleFormReset}
                     disabled={isUpdatingTask}
                     className={'px-6'}
                     type="button"
