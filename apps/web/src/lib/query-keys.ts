@@ -28,4 +28,8 @@ export const queryKeys = {
     detail: (workspaceId: string, taskId: string) =>
       [...queryKeys.task.all(), workspaceId, taskId] as const,
   },
+
+  message: {
+    searchUsers: (input: string) => ['searched-users', input] as const,
+  },
 } as const;

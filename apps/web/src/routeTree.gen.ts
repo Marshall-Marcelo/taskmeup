@@ -17,6 +17,7 @@ import { Route as publicLoginRouteImport } from './routes/(public)/login'
 import { Route as publicRegisterRouteImport } from './routes/(public)/register'
 import { Route as appInvitesIndexRouteImport } from './routes/(app)/invites/index'
 import { Route as appMessagesIndexRouteImport } from './routes/(app)/messages/index'
+import { Route as appMessagesNewRouteImport } from './routes/(app)/messages/new'
 import { Route as appMessagesRequestsRouteImport } from './routes/(app)/messages/requests'
 import { Route as appTaskIndexRouteImport } from './routes/(app)/task/index'
 import { Route as appWorkspaceIndexRouteImport } from './routes/(app)/workspace/index'
@@ -61,6 +62,11 @@ const appMessagesIndexRoute = appMessagesIndexRouteImport.update({
   path: '/messages/',
   getParentRoute: () => appRouteRoute,
 } as any)
+const appMessagesNewRoute = appMessagesNewRouteImport.update({
+  id: '/messages/new',
+  path: '/messages/new',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const appMessagesRequestsRoute = appMessagesRequestsRouteImport.update({
   id: '/messages/requests',
   path: '/messages/requests',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof appDashboardRoute
   '/login': typeof publicLoginRoute
   '/register': typeof publicRegisterRoute
+  '/messages/new': typeof appMessagesNewRoute
   '/messages/requests': typeof appMessagesRequestsRoute
   '/workspace/$workspaceId': typeof appWorkspaceWorkspaceIdRoute
   '/workspace/new': typeof appWorkspaceNewRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof appDashboardRoute
   '/login': typeof publicLoginRoute
   '/register': typeof publicRegisterRoute
+  '/messages/new': typeof appMessagesNewRoute
   '/messages/requests': typeof appMessagesRequestsRoute
   '/workspace/$workspaceId': typeof appWorkspaceWorkspaceIdRoute
   '/workspace/new': typeof appWorkspaceNewRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/(app)/dashboard': typeof appDashboardRoute
   '/(public)/login': typeof publicLoginRoute
   '/(public)/register': typeof publicRegisterRoute
+  '/(app)/messages/new': typeof appMessagesNewRoute
   '/(app)/messages/requests': typeof appMessagesRequestsRoute
   '/(app)/workspace/$workspaceId': typeof appWorkspaceWorkspaceIdRoute
   '/(app)/workspace/new': typeof appWorkspaceNewRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/register'
+    | '/messages/new'
     | '/messages/requests'
     | '/workspace/$workspaceId'
     | '/workspace/new'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/register'
+    | '/messages/new'
     | '/messages/requests'
     | '/workspace/$workspaceId'
     | '/workspace/new'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/(app)/dashboard'
     | '/(public)/login'
     | '/(public)/register'
+    | '/(app)/messages/new'
     | '/(app)/messages/requests'
     | '/(app)/workspace/$workspaceId'
     | '/(app)/workspace/new'
@@ -237,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appMessagesIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
+    '/(app)/messages/new': {
+      id: '/(app)/messages/new'
+      path: '/messages/new'
+      fullPath: '/messages/new'
+      preLoaderRoute: typeof appMessagesNewRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/(app)/messages/requests': {
       id: '/(app)/messages/requests'
       path: '/messages/requests'
@@ -277,6 +296,7 @@ declare module '@tanstack/react-router' {
 
 interface appRouteRouteChildren {
   appDashboardRoute: typeof appDashboardRoute
+  appMessagesNewRoute: typeof appMessagesNewRoute
   appMessagesRequestsRoute: typeof appMessagesRequestsRoute
   appWorkspaceWorkspaceIdRoute: typeof appWorkspaceWorkspaceIdRoute
   appWorkspaceNewRoute: typeof appWorkspaceNewRoute
@@ -288,6 +308,7 @@ interface appRouteRouteChildren {
 
 const appRouteRouteChildren: appRouteRouteChildren = {
   appDashboardRoute: appDashboardRoute,
+  appMessagesNewRoute: appMessagesNewRoute,
   appMessagesRequestsRoute: appMessagesRequestsRoute,
   appWorkspaceWorkspaceIdRoute: appWorkspaceWorkspaceIdRoute,
   appWorkspaceNewRoute: appWorkspaceNewRoute,
