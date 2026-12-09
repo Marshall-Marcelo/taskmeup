@@ -10,3 +10,10 @@ export function useGetUsersForSearch(searchInput: string) {
     enabled: searchInput.trim().length > 2,
   });
 }
+
+export function useGetDirectConversationId(partnerId: string) {
+  return useQuery({
+    queryKey: queryKeys.message.conversationKey(partnerId),
+    queryFn: () => messageService.getDirectConversationId(partnerId),
+  });
+}

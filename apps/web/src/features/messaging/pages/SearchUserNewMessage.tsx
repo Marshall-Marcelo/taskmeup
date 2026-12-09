@@ -27,8 +27,8 @@ const SearchUserNewMessage = () => {
             <Spinner />
           ) : (
             searchedUsers.map((user) => (
-              <Link key={user.userId} to="/dashboard">
-                <Item variant={'outline'}>
+              <Link to="/messages/new/$userId" params={{ userId: user.userId }}>
+                <Item key={user.userId} variant={'outline'}>
                   <ItemContent>
                     <ItemTitle>
                       {user.firstName} {user.lastName}
