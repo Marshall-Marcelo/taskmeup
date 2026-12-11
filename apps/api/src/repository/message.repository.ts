@@ -1,5 +1,10 @@
 import { pool } from '../configs/db.js';
-import type { UserDisplayDetails } from '@taskmeup/shared';
+import {
+  type UserDisplayDetails,
+  type Message_DB,
+  NotFoundError,
+  type DirectConversationPartial,
+} from '@taskmeup/shared';
 
 export async function getUsersForSearch(
   searchInput: string,
@@ -80,4 +85,199 @@ export async function createDirectConversation(
   } finally {
     client.release();
   }
+}
+
+export async function doesMessageRequestExist(
+  userId: string,
+  conversationId: string,
+) {
+  const result = await pool.query(
+    `SELECT status FROM message_requests
+     WHERE (sender_id = $1 OR recipient_id = $1) AND conversation_id = $2
+    `,
+    [userId, conversationId],
+  );
+
+  return result.rows[0].status ?? null;
+}
+
+export async function createMessageRequest(
+  requestId: string,
+  senderId: string,
+  recipientId: string,
+  conversationId: string,
+) {
+  const result = await pool.query(
+    `INSERT INTO message_requests(request_id, sender_id, recipient_id, conversation_id)
+     VALUES ($1, $2, $3, $4)`,
+    [requestId, senderId, recipientId, conversationId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function createMessage(
+  messageId: string,
+  conversationId: string,
+  senderId: string,
+  messageContent: string,
+) {
+  const result = await pool.query(
+    `INSERT INTO messages(message_id, conversation_id, sender_id, message_content)
+     VALUES ($1, $2, $3, $4)`,
+    [messageId, conversationId, senderId, messageContent],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function getSelectedMessage(
+  messageId: string,
+): Promise<Message_DB | null> {
+  const result = await pool.query<Message_DB>(
+    `SELECT
+     m.message_id,
+     m.conversation_id,
+     m.message_content,
+     m.created_at,
+     m.updated_at,
+     JSON_BUILD_OBJECT(
+            'userId', u.user_id,
+            'firstName', u.first_name,
+            'lastName', u.last_name
+     ) as sender
+     FROM messages m
+     INNER JOIN users u 
+        ON u.user_id = m.sender_id
+     WHERE m.message_id = $1`,
+    [messageId],
+  );
+
+  return result.rows[0] ?? null;
+}
+
+export async function getConversationMessages(
+  conversationId: string,
+  limit: number,
+  cursor?: string,
+): Promise<Message_DB[]> {
+  const result = await pool.query<Message_DB>(
+    `SELECT 
+     m.message_id,
+     m.conversation_id,
+     m.message_content,
+     m.created_at,
+     m.updated_at,
+     JSON_BUILD_OBJECT(
+            'userId', u.user_id,
+            'firstName', u.first_name,
+            'lastName', u.last_name
+     ) as sender
+     FROM messages m
+     INNER JOIN users u
+        ON m.sender_id = u.user_id
+     WHERE m.conversation_id = $1
+       AND ($2::uuid IS NULL OR m.message_id < $2)
+     ORDER BY m.created_at DESC
+     LIMIT $3`,
+    [conversationId, cursor ?? null, limit],
+  );
+
+  return result.rows;
+}
+
+export async function getConversationDetailsDirect(
+  conversationId: string,
+  userId: string,
+) {
+  const recipientResult = await pool.query(
+    `SELECT user_id FROM conversation_members
+     WHERE user_id <> $1 AND conversation_id = $2`,
+    [userId, conversationId],
+  );
+
+  const recipientId = recipientResult.rows[0]?.user_id ?? null;
+
+  if (!recipientId) {
+    throw new NotFoundError('Recipient not found');
+  }
+
+  const recipientDetails = await pool.query<UserDisplayDetails>(
+    `SELECT user_id AS "userId", first_name AS "firstName", last_name AS "lastName"
+     FROM users WHERE user_id = $1`,
+    [recipientId],
+  );
+
+  const conversationDetails = await pool.query<DirectConversationPartial>(
+    `SELECT conversation_id AS "conversationId", conversation_type AS "conversationType"
+     FROM conversations 
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  if (!recipientDetails.rows[0]) {
+    throw new NotFoundError('Recipient details not found');
+  }
+
+  if (!conversationDetails.rows[0]) {
+    throw new NotFoundError('Conversation not found');
+  }
+
+  return {
+    recipient: recipientDetails.rows[0],
+    conversation: conversationDetails.rows[0],
+  };
+}
+
+export async function getConversationDetailsGroup(conversationId: string) {
+  const result = await pool.query(
+    `SELECT * FROM conversations
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return result.rows[0];
+}
+
+export async function getMessageRequestStatus(conversationId: string) {
+  const result = await pool.query(
+    `SELECT status FROM message_requests
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return result.rows[0]?.status ?? null;
+}
+
+export async function getConversationType(conversationId: string) {
+  const result = await pool.query(
+    `SELECT conversation_type FROM conversations
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return result.rows[0].conversation_type;
+}
+
+export async function isConversationMember(
+  userId: string,
+  conversationId: string,
+) {
+  const result = await pool.query(
+    `SELECT 1 FROM conversation_members
+     WHERE user_id = $1 AND conversation_id = $2`,
+    [userId, conversationId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function doesConversationExist(conversationId: string) {
+  const result = await pool.query(
+    `SELECT 1 FROM conversations
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
 }

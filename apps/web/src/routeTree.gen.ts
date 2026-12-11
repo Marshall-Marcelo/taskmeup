@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as publicRouteRouteImport } from './routes/(public)/route'
 import { Route as appDashboardRouteImport } from './routes/(app)/dashboard'
+import { Route as publicForbiddenRouteImport } from './routes/(public)/forbidden'
 import { Route as publicLoginRouteImport } from './routes/(public)/login'
 import { Route as publicRegisterRouteImport } from './routes/(public)/register'
 import { Route as appInvitesIndexRouteImport } from './routes/(app)/invites/index'
@@ -43,6 +44,11 @@ const appDashboardRoute = appDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => appRouteRoute,
+} as any)
+const publicForbiddenRoute = publicForbiddenRouteImport.update({
+  id: '/forbidden',
+  path: '/forbidden',
+  getParentRoute: () => publicRouteRoute,
 } as any)
 const publicLoginRoute = publicLoginRouteImport.update({
   id: '/login',
@@ -109,6 +115,7 @@ const appMessagesNewUserIdRoute = appMessagesNewUserIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof appDashboardRoute
+  '/forbidden': typeof publicForbiddenRoute
   '/login': typeof publicLoginRoute
   '/register': typeof publicRegisterRoute
   '/messages/requests': typeof appMessagesRequestsRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof appDashboardRoute
+  '/forbidden': typeof publicForbiddenRoute
   '/login': typeof publicLoginRoute
   '/register': typeof publicRegisterRoute
   '/messages/requests': typeof appMessagesRequestsRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/(app)': typeof appRouteRouteWithChildren
   '/(public)': typeof publicRouteRouteWithChildren
   '/(app)/dashboard': typeof appDashboardRoute
+  '/(public)/forbidden': typeof publicForbiddenRoute
   '/(public)/login': typeof publicLoginRoute
   '/(public)/register': typeof publicRegisterRoute
   '/(app)/messages/requests': typeof appMessagesRequestsRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/forbidden'
     | '/login'
     | '/register'
     | '/messages/requests'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
+    | '/forbidden'
     | '/login'
     | '/register'
     | '/messages/requests'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/(app)'
     | '/(public)'
     | '/(app)/dashboard'
+    | '/(public)/forbidden'
     | '/(public)/login'
     | '/(public)/register'
     | '/(app)/messages/requests'
@@ -245,6 +257,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof appDashboardRouteImport
       parentRoute: typeof appRouteRoute
+    }
+    '/(public)/forbidden': {
+      id: '/(public)/forbidden'
+      path: '/forbidden'
+      fullPath: '/forbidden'
+      preLoaderRoute: typeof publicForbiddenRouteImport
+      parentRoute: typeof publicRouteRoute
     }
     '/(public)/login': {
       id: '/(public)/login'
@@ -366,11 +385,13 @@ const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
 )
 
 interface publicRouteRouteChildren {
+  publicForbiddenRoute: typeof publicForbiddenRoute
   publicLoginRoute: typeof publicLoginRoute
   publicRegisterRoute: typeof publicRegisterRoute
 }
 
 const publicRouteRouteChildren: publicRouteRouteChildren = {
+  publicForbiddenRoute: publicForbiddenRoute,
   publicLoginRoute: publicLoginRoute,
   publicRegisterRoute: publicRegisterRoute,
 }

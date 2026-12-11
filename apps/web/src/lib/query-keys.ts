@@ -30,8 +30,15 @@ export const queryKeys = {
   },
 
   message: {
-    conversationKey: (partnerId: string) =>
-      ['conversation-key', partnerId] as const,
+    // conversationKey: (partnerId: string) =>
+    //   ['conversation-key', partnerId] as const,
+
     searchUsers: (input: string) => ['searched-users', input] as const,
+
+    list: (conversationId: string) =>
+      ['conversation-messages', conversationId] as const,
+
+    conversationDetails: (conversationId: string) =>
+      ['conversation-details', conversationId] as const,
   },
 } as const;
