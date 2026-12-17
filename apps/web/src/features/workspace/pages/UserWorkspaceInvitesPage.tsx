@@ -1,4 +1,5 @@
 import type { AcceptWorkspaceInvite } from '@taskmeup/shared';
+import { FaceSlightlyFrowning } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -100,7 +101,10 @@ const UserWorkspaceInvitesPage = () => {
             );
           })
         ) : (
-          <span>You don't have invites "-"</span>
+          <div className="grid place-items-center">
+            <FaceSlightlyFrowning />
+            <span>No workspace invites</span>
+          </div>
         )}
       </div>
     </div>

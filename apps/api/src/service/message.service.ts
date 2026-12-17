@@ -15,8 +15,13 @@ import {
   doesConversationExist as doesConversationExist_repo,
   isConversationMember as isConversationMember_repo,
   getConversationDetailsDirect,
+  getUserMessageRequests as getUserMessageRequests_repo,
+  getMessageRequestRecipient,
+  acceptMessageRequest as acceptMessageRequest_repo,
+  declineMessageRequest as declineMessageRequest_repo,
+  getUserConversationsDirect as getUserConversationsDirect_repo,
 } from '../repository/message.repository.js';
-import { parseMessage } from '../utils/parse.js';
+import { parseMessage, parseMessageRequest } from '../utils/parse.js';
 import { sendMessage as sendMessage_socket } from '../socket/handlers/message.handler.js';
 import { v7 } from 'uuid';
 
@@ -50,25 +55,28 @@ export async function createDirectConversation(
   return createdConversationId;
 }
 
-// export async function sendMessage(
-//   conversationId: string,
-//   senderId: string,
-//   messageContent: string,
-// ) {
-//   const messageId = v7();
+export async function sendMessage(
+  status: MessageRequestStatus | null,
+  conversationId: string,
+  senderId: string,
+  messageContent: string,
+) {
+  const messageId = v7();
 
-//   await createMessage(messageId, conversationId, senderId, messageContent);
+  await createMessage(messageId, conversationId, senderId, messageContent);
+  const rawMessage = await getSelectedMessage(messageId);
+  const parsedMessage = parseMessage(rawMessage);
 
-//   // Emit to this user
-//   const rawMessage = await getSelectedMessage(messageId);
+  if (!rawMessage) {
+    throw new BadRequestError('Bad data');
+  }
 
-//   if (!rawMessage) {
-//     throw new BadRequestError('Bad data');
-//   }
+  if (status === 'accepted') {
+    sendMessage_socket(conversationId, senderId, parsedMessage);
+  }
 
-//   const parsedMessage = parseMessage(rawMessage);
-//   sendMessage_socket(conversationId, senderId, parsedMessage);
-// }
+  return parsedMessage;
+}
 
 export async function getConversationMessages(
   conversationId: string,
@@ -125,12 +133,40 @@ export async function getConversationDetails(
     userId,
   );
 
+  const requestRecipient =
+    (await getMessageRequestRecipient(conversationId)) ?? null;
+
   const directConversationDetails: DirectConversation = {
     conversationId: partialConversationDetails.conversation.conversationId,
     conversationType: partialConversationDetails.conversation.conversationType,
     status: status,
     recipient: partialConversationDetails.recipient,
+    requestRecipient: requestRecipient,
   };
 
   return directConversationDetails;
+}
+
+export async function getUserMessageRequests(userId: string) {
+  const messageRequests = await getUserMessageRequests_repo(userId);
+
+  return messageRequests.map((msgReq) => parseMessageRequest(msgReq));
+}
+
+export async function acceptMessageRequest(conversationId: string) {
+  const isAccepted = await acceptMessageRequest_repo(conversationId);
+
+  return isAccepted;
+}
+
+export async function declineMessageRequest(conversationId: string) {
+  const isDeclined = await declineMessageRequest_repo(conversationId);
+
+  return isDeclined;
+}
+
+export async function getUserConversationsDirect(userId: string) {
+  const userDirectConversations = await getUserConversationsDirect_repo(userId);
+
+  return userDirectConversations;
 }

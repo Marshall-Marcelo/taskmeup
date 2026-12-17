@@ -4,6 +4,8 @@ export const queryKeys = {
     invites: () => ['user-invites'] as const,
     role: (workspaceId: string) => ['role', workspaceId] as const,
     notifications: () => ['notifications-list'] as const,
+    requests: () => ['message-requests'] as const,
+    directConversations: () => ['direct-conversations'] as const,
   },
 
   workspace: {
@@ -30,9 +32,6 @@ export const queryKeys = {
   },
 
   message: {
-    // conversationKey: (partnerId: string) =>
-    //   ['conversation-key', partnerId] as const,
-
     searchUsers: (input: string) => ['searched-users', input] as const,
 
     list: (conversationId: string) =>

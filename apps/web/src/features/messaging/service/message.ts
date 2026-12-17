@@ -1,6 +1,10 @@
 import type {
+  ConversationListDirect,
   ConversationResponse,
   DirectConversation,
+  Message,
+  MessageRequest,
+  MessageResponse,
   UserDisplayDetails,
 } from '@taskmeup/shared';
 
@@ -95,6 +99,62 @@ class MessageService extends ApiService {
       },
     );
 
+    return data;
+  }
+
+  async sendMessage(
+    conversationId: string,
+    messageContent: string,
+  ): Promise<Message> {
+    const data: Message = await this.handleFetch(
+      `/message/${conversationId}/send`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ messageContent }),
+      },
+    );
+
+    return data;
+  }
+
+  async getMessageRequests(): Promise<MessageRequest[]> {
+    const data: MessageRequest[] = await this.handleFetch(`/message/requests`, {
+      method: 'GET',
+    });
+
+    return data;
+  }
+
+  async getUserConversationsDirect(): Promise<ConversationListDirect[]> {
+    const data: ConversationListDirect[] = await this.handleFetch(
+      `/message/direct-conversations`,
+      {
+        method: 'GET',
+      },
+    );
+
+    return data;
+  }
+
+  async acceptMessageRequest(conversationId: string): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/message/${conversationId}/accept-request`,
+      {
+        method: 'PATCH',
+      },
+    );
+    return data;
+  }
+
+  async declineMessageRequest(
+    conversationId: string,
+  ): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/message/${conversationId}/decline-request`,
+      {
+        method: 'PATCH',
+      },
+    );
     return data;
   }
 }

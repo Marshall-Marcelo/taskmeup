@@ -4,6 +4,8 @@ import {
   type Message_DB,
   NotFoundError,
   type DirectConversationPartial,
+  type MessageRequest_DB,
+  type ConversationListDirect,
 } from '@taskmeup/shared';
 
 export async function getUsersForSearch(
@@ -98,7 +100,7 @@ export async function doesMessageRequestExist(
     [userId, conversationId],
   );
 
-  return result.rows[0].status ?? null;
+  return result.rows[0]?.status ?? null;
 }
 
 export async function createMessageRequest(
@@ -122,18 +124,43 @@ export async function createMessage(
   senderId: string,
   messageContent: string,
 ) {
-  const result = await pool.query(
-    `INSERT INTO messages(message_id, conversation_id, sender_id, message_content)
-     VALUES ($1, $2, $3, $4)`,
-    [messageId, conversationId, senderId, messageContent],
-  );
+  const client = await pool.connect();
 
-  return (result.rowCount ?? 0) > 0;
+  try {
+    await client.query('BEGIN');
+
+    const result = await client.query(
+      `INSERT INTO messages(
+        message_id,
+        conversation_id,
+        sender_id,
+        message_content
+      )
+      VALUES ($1, $2, $3, $4)`,
+      [messageId, conversationId, senderId, messageContent],
+    );
+
+    await client.query(
+      `UPDATE conversations
+       SET updated_at = NOW()
+       WHERE conversation_id = $1`,
+      [conversationId],
+    );
+
+    await client.query('COMMIT');
+
+    return (result.rowCount ?? 0) > 0;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function getSelectedMessage(
   messageId: string,
-): Promise<Message_DB | null> {
+): Promise<Message_DB> {
   const result = await pool.query<Message_DB>(
     `SELECT
      m.message_id,
@@ -153,7 +180,11 @@ export async function getSelectedMessage(
     [messageId],
   );
 
-  return result.rows[0] ?? null;
+  if (!result.rows[0]) {
+    throw new NotFoundError('Message not found');
+  }
+
+  return result.rows[0];
 }
 
 export async function getConversationMessages(
@@ -249,6 +280,16 @@ export async function getMessageRequestStatus(conversationId: string) {
   return result.rows[0]?.status ?? null;
 }
 
+export async function getMessageRequestRecipient(conversationId: string) {
+  const result = await pool.query(
+    `SELECT recipient_id FROM message_requests
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return result.rows[0]?.recipient_id ?? null;
+}
+
 export async function getConversationType(conversationId: string) {
   const result = await pool.query(
     `SELECT conversation_type FROM conversations
@@ -275,6 +316,100 @@ export async function isConversationMember(
 export async function doesConversationExist(conversationId: string) {
   const result = await pool.query(
     `SELECT 1 FROM conversations
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function getRecipient(senderId: string, conversationId: string) {
+  const result = await pool.query(
+    `SELECT user_id FROM conversation_members
+     WHERE user_id <> $1 AND conversation_id = $2`,
+    [senderId, conversationId],
+  );
+
+  return result.rows[0]?.user_id ?? null;
+}
+
+export async function getUserMessageRequests(
+  userId: string,
+): Promise<MessageRequest_DB[]> {
+  const result = await pool.query<MessageRequest_DB>(
+    `SELECT 
+     mr.conversation_id,
+     mr.created_at,
+     mr.status,
+     JSON_BUILD_OBJECT(
+            'userId', u.user_id,
+            'firstName', u.first_name,
+            'lastName', u.last_name
+     ) as sender
+     FROM message_requests mr
+     INNER JOIN users u
+        ON u.user_id = mr.sender_id
+     WHERE mr.recipient_id = $1 AND mr.status = 'pending'
+     ORDER BY mr.created_at DESC`,
+    [userId],
+  );
+
+  return result.rows;
+}
+
+export async function getUserConversationsGroup(userId: string) {}
+
+export async function getUserConversationsDirect(
+  userId: string,
+): Promise<ConversationListDirect[]> {
+  const result = await pool.query<ConversationListDirect>(
+    `SELECT
+     c.conversation_id AS "conversationId",
+     c.updated_at AS "updatedAt",
+     JSON_BUILD_OBJECT(
+          'userId', u.user_id,
+          'firstName', u.first_name,
+          'lastName', u.last_name
+     ) AS recipient
+     FROM conversations c
+     INNER JOIN conversation_members cm
+        ON c.conversation_id = cm.conversation_id AND cm.user_id = $1
+     INNER JOIN message_requests mr
+        ON c.conversation_id = mr.conversation_id
+     INNER JOIN conversation_members other_cm
+        ON c.conversation_id = other_cm.conversation_id AND other_cm.user_id <> $1
+     INNER JOIN users u
+        ON other_cm.user_id = u.user_id
+     WHERE 
+        c.conversation_type = 'direct'  
+        AND ( 
+          (mr.status = 'pending' AND sender_id = $1)
+          OR
+          (mr.status = 'accepted')
+        )
+        ORDER BY c.updated_at DESC
+    `,
+    [userId],
+  );
+
+  return result.rows;
+}
+
+export async function acceptMessageRequest(conversationId: string) {
+  const result = await pool.query(
+    `UPDATE message_requests
+     SET status = 'accepted'
+     WHERE conversation_id = $1`,
+    [conversationId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function declineMessageRequest(conversationId: string) {
+  const result = await pool.query(
+    `UPDATE message_requests
+     SET status = 'denied'
      WHERE conversation_id = $1`,
     [conversationId],
   );

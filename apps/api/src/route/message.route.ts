@@ -9,9 +9,15 @@ import {
   doesConversationExistController,
   isConversationMemberController,
   getConversationDetailsController,
+  sendMessageController,
+  getUserMessageRequestsController,
+  acceptMessageRequestController,
+  declineMessageRequestController,
+  getUserConversationsDirectController,
 } from '../controller/message.controller.js';
 
 import {
+  verifyMessageRequest,
   verifyConversationExistence,
   verifyConversationMembership,
   getConversationMessageStatus,
@@ -22,6 +28,7 @@ const router: ExpressRouter = Router();
 
 // Static
 router.get('/list', verifyAccessToken, getUsersForSearchController);
+router.get('/requests', verifyAccessToken, getUserMessageRequestsController);
 router.post(
   '/create-direct',
   verifyAccessToken,
@@ -32,16 +39,23 @@ router.get(
   verifyAccessToken,
   getDirectConversationIdController,
 );
+router.get(
+  '/direct-conversations',
+  verifyAccessToken,
+  getUserConversationsDirectController,
+);
 
 // Specific
 router.get(
   '/:conversationId/exist',
   verifyAccessToken,
+  verifyConversationExistence,
   doesConversationExistController,
 );
 router.get(
   '/:conversationId/check',
   verifyAccessToken,
+  verifyConversationExistence,
   isConversationMemberController,
 );
 router.get(
@@ -52,6 +66,26 @@ router.get(
   getConversationMessageStatus,
   getConversationMessageType,
   getConversationDetailsController,
+);
+router.post(
+  '/:conversationId/send',
+  verifyAccessToken,
+  verifyConversationExistence,
+  verifyMessageRequest,
+  getConversationMessageStatus,
+  sendMessageController,
+);
+router.patch(
+  '/:conversationId/accept-request',
+  verifyAccessToken,
+  verifyConversationExistence,
+  acceptMessageRequestController,
+);
+router.patch(
+  '/:conversationId/decline-request',
+  verifyAccessToken,
+  verifyConversationExistence,
+  declineMessageRequestController,
 );
 
 // Generic

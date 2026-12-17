@@ -3,6 +3,8 @@ import type {
   Notification_DB,
   Message,
   Message_DB,
+  MessageRequest,
+  MessageRequest_DB,
 } from '@taskmeup/shared';
 
 export function parseNotification(
@@ -35,4 +37,15 @@ export function parseMessage(rawMessage: Message_DB): Message {
   };
 
   return parsedMessage;
+}
+
+export function parseMessageRequest(
+  rawMessageRequest: MessageRequest_DB,
+): MessageRequest {
+  return {
+    conversationId: rawMessageRequest.conversation_id,
+    createdAt: rawMessageRequest.created_at,
+    status: rawMessageRequest.status,
+    sender: rawMessageRequest.sender,
+  };
 }

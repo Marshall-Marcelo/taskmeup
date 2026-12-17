@@ -6,6 +6,7 @@ import {
   getConversationType,
   isConversationMember,
   doesConversationExist,
+  getRecipient,
 } from '../repository/message.repository.js';
 import {
   BadRequestError,
@@ -23,8 +24,7 @@ export async function verifyMessageRequest(
 ) {
   try {
     const senderId = req.userId;
-    const conversationId = req.params;
-    const { recipientId } = req.body;
+    const { conversationId } = req.params;
 
     if (!senderId) {
       throw new UnauthorizedError('Unauthorized');
@@ -43,6 +43,7 @@ export async function verifyMessageRequest(
     }
 
     if (!status) {
+      const recipientId = await getRecipient(senderId, conversationId);
       const requestId = v7();
       await createMessageRequest(
         requestId,

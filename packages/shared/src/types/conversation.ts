@@ -8,6 +8,13 @@ export interface DirectConversation {
   conversationType: ConversationType;
   status: MessageRequestStatus | null;
   recipient: UserDisplayDetails;
+  requestRecipient?: string | null;
+}
+
+export interface ConversationListDirect {
+  conversationId: string;
+  recipient: UserDisplayDetails;
+  updatedAt: string | null;
 }
 
 export type DirectConversationPartial = Omit<

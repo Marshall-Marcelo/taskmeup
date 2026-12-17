@@ -1,55 +1,255 @@
 import { SendHorizontal } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import {
-  Message,
-  MessageContent,
-  MessageFooter,
-} from '@/components/ui/message';
+import { Button } from '@/components/ui/button';
+import { Message } from '@/components/ui/message';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth';
 import {
   useGetConversationDetails,
   useGetConversationMessages,
 } from '@/features/messaging/hooks/useMessage';
+import {
+  useAcceptMessageRequest,
+  useDeclineMessageRequest,
+  useSendConversationMessage,
+} from '@/features/messaging/hooks/useMessage';
+import { useConversationSocket } from '@/hooks/useConversationSocket';
+import { useMessageSocket } from '@/hooks/useMessageSocket';
 
 type Props = {
   conversationId: string;
 };
 
 const ConversationPage = ({ conversationId }: Props) => {
+  useConversationSocket(conversationId);
+  useMessageSocket(conversationId);
   const { user } = useAuth();
   const {
-    data,
-    isPending,
-    isError,
+    data: paginatedMessages,
+    isPending: isFetchingMessages,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useGetConversationMessages(conversationId);
-  const { data: detail } = useGetConversationDetails(conversationId);
+  const { data: conversation } = useGetConversationDetails(conversationId);
 
-  const messages = data?.pages.flatMap((page) => page.data) ?? [];
+  const { mutate: sendMessage, isPending: isSendingMessage } =
+    useSendConversationMessage(conversationId);
+  const { mutate: acceptRequest, isPending: isAcceptingRequest } =
+    useAcceptMessageRequest();
 
-  console.log(detail);
+  const { mutate: declineRequest, isPending: isDecliningRequest } =
+    useDeclineMessageRequest();
+
+  const [message, setMessage] = useState('');
+  const [observerElement, setObserverElement] = useState<HTMLDivElement | null>(
+    null,
+  );
+
+  const messages =
+    paginatedMessages?.pages
+      .slice()
+      .reverse()
+      .flatMap((page) => page.data) ?? [];
+
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const previousScrollPosition = useRef<{
+    scrollHeight: number;
+    scrollTop: number;
+  } | null>(null);
+  const isLoadingOlderMessages = useRef(false);
+
+  const getScrollViewport = () => {
+    return scrollAreaRef.current?.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"], [data-radix-scroll-area-viewport]',
+    );
+  };
+
+  useLayoutEffect(() => {
+    if (previousScrollPosition.current) return;
+
+    bottomRef.current?.scrollIntoView({
+      behavior: 'instant',
+    });
+  }, [messages.length]);
+
+  useLayoutEffect(() => {
+    const previous = previousScrollPosition.current;
+
+    if (!previous) return;
+
+    const viewport = getScrollViewport();
+
+    if (!viewport) return;
+
+    const heightDifference = viewport.scrollHeight - previous.scrollHeight;
+
+    viewport.scrollTop = previous.scrollTop + heightDifference;
+
+    previousScrollPosition.current = null;
+  }, [paginatedMessages?.pages.length]);
+
+  useEffect(() => {
+    if (!observerElement) return;
+
+    const viewport = getScrollViewport();
+
+    if (!viewport) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          console.log('Intersection:', entries[0].isIntersecting);
+
+          const loadOlderMessages = async () => {
+            const viewport = getScrollViewport();
+
+            if (
+              !viewport ||
+              !hasNextPage ||
+              isFetchingNextPage ||
+              isLoadingOlderMessages.current
+            ) {
+              return;
+            }
+
+            isLoadingOlderMessages.current = true;
+
+            previousScrollPosition.current = {
+              scrollHeight: viewport.scrollHeight,
+              scrollTop: viewport.scrollTop,
+            };
+
+            try {
+              await fetchNextPage();
+            } finally {
+              isLoadingOlderMessages.current = false;
+            }
+          };
+
+          loadOlderMessages();
+        }
+      },
+      {
+        root: viewport,
+        rootMargin: '100px',
+        threshold: 0,
+      },
+    );
+    observer.observe(observerElement);
+
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, observerElement]);
+
+  const handleSendMessage = () => {
+    const trimmedMessage = message.trim();
+
+    if (!trimmedMessage || isSendingMessage) return;
+
+    sendMessage(trimmedMessage, {
+      onSuccess: () => {
+        setMessage('');
+      },
+    });
+  };
+
+  const handleAccept = () => {
+    acceptRequest(conversationId, {
+      onSuccess: () => {
+        window.location.reload();
+      },
+    });
+  };
+
+  const handleDecline = () => {
+    declineRequest(conversationId, {
+      onSuccess: () => {
+        window.location.reload();
+      },
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 h-[calc(100dvh-250px)] overflow-y-auto pr-4">
-        <Message align="end">
-          <MessageContent>
-            <Bubble>
-              <BubbleContent>This is a sample</BubbleContent>
-            </Bubble>
-          </MessageContent>
-        </Message>
+      <span className="font-semibold">
+        {conversation?.recipient.firstName} {conversation?.recipient.lastName}
+      </span>
+      <div ref={scrollAreaRef}>
+        <ScrollArea className="h-[calc(100dvh-275px)] pr-4">
+          <div className="flex flex-col justify-end min-h-full gap-2">
+            <div ref={setObserverElement}>
+              {isFetchingMessages && <Spinner />}
+            </div>
+            {messages.map((message) => (
+              <Message
+                key={message.messageId}
+                align={message.sender.userId === user?.userId ? 'end' : 'start'}
+              >
+                <Bubble
+                  variant={
+                    message.sender.userId === user?.userId
+                      ? 'default'
+                      : 'secondary'
+                  }
+                >
+                  <BubbleContent>{message.messageContent}</BubbleContent>
+                </Bubble>
+              </Message>
+            ))}
+          </div>
+          <div ref={bottomRef} />
+        </ScrollArea>
       </div>
-      <div className="relative">
-        <Textarea className="pr-10" />
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer">
-          <SendHorizontal />
+
+      {conversation?.conversationType === 'direct' &&
+      conversation?.status === 'pending' &&
+      conversation?.requestRecipient === user?.userId ? (
+        <div className="flex justify-center gap-6">
+          <Button
+            disabled={isDecliningRequest}
+            onClick={handleDecline}
+            className="px-6"
+            variant="destructive"
+          >
+            Decline
+          </Button>
+          <Button
+            disabled={isAcceptingRequest}
+            onClick={handleAccept}
+            className="px-6"
+          >
+            Accept
+          </Button>
         </div>
-      </div>
+      ) : conversation?.status === 'denied' ? (
+        <div className="text-center text-sm text-muted-foreground">
+          Message request declined.
+        </div>
+      ) : (
+        <div className="relative">
+          <Textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+              }
+            }}
+            className="pr-10"
+          />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2">
+            <Button onClick={handleSendMessage} variant="ghost" size="icon">
+              <SendHorizontal className="size-5" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

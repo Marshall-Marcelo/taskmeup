@@ -7,12 +7,13 @@ import {
   doesConversationExist,
   isConversationMember,
   getConversationDetails,
+  sendMessage,
+  getUserMessageRequests,
+  acceptMessageRequest,
+  declineMessageRequest,
+  getUserConversationsDirect,
 } from '../service/message.service.js';
-import {
-  BadRequestError,
-  UnauthorizedError,
-  type MessageRequestStatus,
-} from '@taskmeup/shared';
+import { BadRequestError, UnauthorizedError } from '@taskmeup/shared';
 
 export async function getUsersForSearchController(
   req: Request,
@@ -198,6 +199,120 @@ export async function getConversationDetailsController(
     );
 
     res.status(200).json(conversationDetails);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function sendMessageController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const senderId = req.userId;
+    const status = req.messageStatus;
+    const { conversationId } = req.params;
+    const { messageContent } = req.body;
+
+    console.log(status);
+
+    if (!senderId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    if (status === undefined || typeof conversationId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const message = await sendMessage(
+      status,
+      conversationId,
+      senderId,
+      messageContent,
+    );
+
+    res.status(201).json(message);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getUserMessageRequestsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    const messageRequests = await getUserMessageRequests(userId);
+
+    res.status(200).json(messageRequests);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function acceptMessageRequestController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { conversationId } = req.params;
+
+    if (typeof conversationId !== 'string') {
+      throw new BadRequestError('Bad Data');
+    }
+
+    await acceptMessageRequest(conversationId);
+
+    res.status(200).json({ message: 'Message request accepted' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function declineMessageRequestController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { conversationId } = req.params;
+
+    if (typeof conversationId !== 'string') {
+      throw new BadRequestError('Bad Data');
+    }
+
+    await declineMessageRequest(conversationId);
+
+    res.status(200).json({ message: 'Message request denied' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getUserConversationsDirectController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    const userDirectConversations = await getUserConversationsDirect(userId);
+
+    res.status(200).json(userDirectConversations);
   } catch (error) {
     next(error);
   }

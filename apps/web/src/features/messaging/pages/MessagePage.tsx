@@ -1,9 +1,29 @@
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import React from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from '@/components/ui/item';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useGetDirectConversations } from '@/features/messaging/hooks/useMessage';
+import { notificationTimeDateDisplay } from '@/lib/date';
+
 const MessagePage = () => {
+  const [activeTab, setActiveTab] = useState('direct');
+
+  const {
+    data: directConversations = [],
+    isPending: isFetchingDirectConversations,
+  } = useGetDirectConversations(activeTab);
+
   return (
     <div className="flex flex-col gap-4">
       <Link className="ml-auto" to="/messages/new">
@@ -11,6 +31,56 @@ const MessagePage = () => {
           <Plus /> New Message
         </Button>
       </Link>
+      <Tabs
+        defaultValue={activeTab}
+        value={activeTab}
+        onValueChange={setActiveTab}
+      >
+        <TabsList>
+          <TabsTrigger value={'direct'}>Direct</TabsTrigger>
+          <TabsTrigger value={'group'}>Group</TabsTrigger>
+        </TabsList>
+        <TabsContent value={'direct'}>
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle>Direct Messages</CardTitle>
+            </CardHeader>
+            {isFetchingDirectConversations ? (
+              <Spinner />
+            ) : (
+              <ItemGroup className="p-4">
+                {directConversations.map((convo) => (
+                  <Link
+                    key={convo.recipient.userId}
+                    to="/messages/convo/$conversationId"
+                    params={{ conversationId: convo.conversationId }}
+                  >
+                    <Item variant={'outline'}>
+                      <ItemContent>
+                        <ItemTitle>
+                          {convo.recipient.firstName} {convo.recipient.lastName}
+                        </ItemTitle>
+                        <ItemDescription>
+                          {convo.updatedAt
+                            ? notificationTimeDateDisplay(convo.updatedAt)
+                            : ''}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                  </Link>
+                ))}
+              </ItemGroup>
+            )}
+          </Card>
+        </TabsContent>
+        <TabsContent value={'group'}>
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle>Group Messages</CardTitle>
+            </CardHeader>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

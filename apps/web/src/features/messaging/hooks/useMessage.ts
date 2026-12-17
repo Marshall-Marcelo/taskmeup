@@ -1,5 +1,11 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
+import { addMessageToCache } from '@/features/messaging/helper/message.utils';
 import { messageService } from '@/features/messaging/service/message';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -11,12 +17,12 @@ export function useGetUsersForSearch(searchInput: string) {
   });
 }
 
-// export function useGetDirectConversationId(partnerId: string) {
-//   return useQuery({
-//     queryKey: queryKeys.message.conversationKey(partnerId),
-//     queryFn: () => messageService.getDirectConversationId(partnerId),
-//   });
-// }
+export function useGetConversationDetails(conversationId: string) {
+  return useQuery({
+    queryKey: queryKeys.message.conversationDetails(conversationId),
+    queryFn: () => messageService.getConversationDetails(conversationId),
+  });
+}
 
 export function useGetConversationMessages(conversationId: string) {
   return useInfiniteQuery({
@@ -39,9 +45,50 @@ export function useGetConversationMessages(conversationId: string) {
   });
 }
 
-export function useGetConversationDetails(conversationId: string) {
+export function useSendConversationMessage(conversationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageContent: string) =>
+      messageService.sendMessage(conversationId, messageContent),
+    onSuccess: (message) => {
+      addMessageToCache(queryClient, conversationId, message);
+    },
+  });
+}
+
+export function useGetMessageRequests() {
   return useQuery({
-    queryKey: queryKeys.message.conversationDetails(conversationId),
-    queryFn: () => messageService.getConversationDetails(conversationId),
+    queryKey: queryKeys.user.requests(),
+    queryFn: () => messageService.getMessageRequests(),
+  });
+}
+
+export function useGetDirectConversations(activeTab: string) {
+  return useQuery({
+    queryKey: queryKeys.user.directConversations(),
+    queryFn: () => messageService.getUserConversationsDirect(),
+    enabled: activeTab === 'direct',
+  });
+}
+
+export function useAcceptMessageRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conversationId: string) =>
+      messageService.acceptMessageRequest(conversationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.requests() });
+    },
+  });
+}
+
+export function useDeclineMessageRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conversationId: string) =>
+      messageService.declineMessageRequest(conversationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.requests() });
+    },
   });
 }

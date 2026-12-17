@@ -41,6 +41,14 @@ export function initializeSocket(httpServer: HttpServer) {
 
     socket.join(`user:${userId}`);
 
+    socket.on('conversation:join', (conversationId: string) => {
+      socket.join(`conversation:${conversationId}`);
+    });
+
+    socket.on('conversation:leave', (conversationId: string) =>
+      socket.join(`conversation:${conversationId}`),
+    );
+
     socket.on('disconnect', () => {
       console.log('User disconnected', socket.id);
     });
