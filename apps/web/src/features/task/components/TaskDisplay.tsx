@@ -9,7 +9,7 @@ import type {
 import { UpdateTaskSchema } from '@taskmeup/shared';
 import { cn } from 'cn';
 import { formatISO } from 'date-fns';
-import { ChevronRight, Edit, Pen, Trash, X } from 'lucide-react';
+import { Check, ChevronRight, Edit, Pen, Trash, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -65,8 +65,9 @@ import { useUpdateSelectedTask } from '@/features/task/hooks/useTask';
 import { formatDeadline, formatHumanReadableDate } from '@/lib/date';
 
 export interface TaskDisplayProps extends Task {
-  workspaceMembers: WorkspaceMembers[] | undefined;
-  isFetchingWorkspaceMembers: boolean;
+  workspaceMembers?: WorkspaceMembers[] | undefined;
+  isFetchingWorkspaceMembers?: boolean;
+  displayActions?: boolean;
 }
 
 const TaskDisplay = ({
@@ -84,6 +85,7 @@ const TaskDisplay = ({
   taskCreator,
   workspaceMembers,
   isFetchingWorkspaceMembers,
+  displayActions = true,
 }: TaskDisplayProps) => {
   const statusBackground: Record<TaskStatus, string> = {
     todo: 'bg-gray-500 ',
@@ -125,6 +127,7 @@ const TaskDisplay = ({
         taskCreator={taskCreator}
         workspaceMembers={workspaceMembers}
         isFetchingWorkspaceMembers={isFetchingWorkspaceMembers}
+        displayActions={displayActions}
       />
     </div>
   );
@@ -145,6 +148,7 @@ const TaskInformationDialog = ({
   taskCreator,
   workspaceMembers = [],
   isFetchingWorkspaceMembers,
+  displayActions,
 }: TaskDisplayProps) => {
   const [isEditEnabled, setIsEditEnabled] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -280,25 +284,31 @@ const TaskInformationDialog = ({
               <TaskDisplayBadge value={priority} valueKey={'priority'} />
             </div>
             <div className="flex gap-4">
-              {isEditEnabled ? (
-                <Pen
-                  onClick={() => {
-                    setIsEditEnabled(false);
-                    form.reset();
-                  }}
-                />
-              ) : (
-                <Edit
-                  onClick={() => {
-                    setIsEditEnabled(true);
-                    form.reset();
-                  }}
-                />
+              {displayActions && (
+                <>
+                  {isEditEnabled ? (
+                    <Pen
+                      onClick={() => {
+                        setIsEditEnabled(false);
+                        form.reset();
+                      }}
+                    />
+                  ) : (
+                    <Edit
+                      onClick={() => {
+                        setIsEditEnabled(true);
+                        form.reset();
+                      }}
+                    />
+                  )}
+
+                  <Trash
+                    onClick={() => console.log(taskId)}
+                    className="text-red-500"
+                  />
+                </>
               )}
-              <Trash
-                onClick={() => console.log(taskId)}
-                className="text-red-500"
-              />
+              <Check className="text-green-500" />
             </div>
           </Field>
         </DialogHeader>

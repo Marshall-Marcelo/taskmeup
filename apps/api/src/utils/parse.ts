@@ -5,6 +5,10 @@ import type {
   Message_DB,
   MessageRequest,
   MessageRequest_DB,
+  UserTask,
+  UserTask_DB,
+  Task,
+  Task_DB,
 } from '@taskmeup/shared';
 
 export function parseNotification(
@@ -48,4 +52,48 @@ export function parseMessageRequest(
     status: rawMessageRequest.status,
     sender: rawMessageRequest.sender,
   };
+}
+
+export function parseMultipleTask(rawTasks: Task_DB[]): Task[] {
+  return rawTasks.map((task) => ({
+    taskId: task.task_id,
+    taskName: task.task_name,
+    taskDescription: task.task_description,
+    workspaceId: task.workspace_id,
+    createdBy: task.created_by,
+    status: task.status,
+    priority: task.priority,
+    dueDate: task.due_date ?? null,
+    createdAt: task.created_at,
+    updatedAt: task.updated_at ?? null,
+    members: task.members,
+    taskCreator: task.taskCreator,
+  }));
+}
+
+export function parseSelectedTask(rawTask: Task_DB): Task {
+  return {
+    taskId: rawTask.task_id,
+    taskName: rawTask.task_name,
+    taskDescription: rawTask.task_description,
+    workspaceId: rawTask.workspace_id,
+    createdBy: rawTask.created_by,
+    status: rawTask.status,
+    priority: rawTask.priority,
+    dueDate: rawTask.due_date ?? null,
+    createdAt: rawTask.created_at,
+    updatedAt: rawTask.updated_at ?? null,
+    members: rawTask.members,
+    taskCreator: rawTask.taskCreator,
+  };
+}
+
+export function parseUserTasksPerWorkspace(
+  rawUserTasksPerWorkspace: UserTask_DB[],
+): UserTask[] {
+  return rawUserTasksPerWorkspace.map((workspace) => ({
+    workspaceId: workspace.workspace_id,
+    workspaceName: workspace.workspace_name,
+    tasks: workspace.tasks.map((task) => parseSelectedTask(task)),
+  }));
 }

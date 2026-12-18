@@ -6,6 +6,7 @@ export const queryKeys = {
     notifications: () => ['notifications-list'] as const,
     requests: () => ['message-requests'] as const,
     directConversations: () => ['direct-conversations'] as const,
+    tasks: () => ['task-list'] as const,
   },
 
   workspace: {

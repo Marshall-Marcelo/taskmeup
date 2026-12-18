@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Router as ExpressRouter } from 'express';
 import {
   createNewTaskController,
+  getTasksAssignedToUserController,
   getTasksForWorkspaceController,
   updateTaskController,
 } from '../controller/task.controller.js';
@@ -13,6 +14,8 @@ import {
 import { NewTaskSchema, UpdateTaskSchema } from '@taskmeup/shared';
 
 const router: ExpressRouter = Router();
+
+router.get('/list', verifyAccessToken, getTasksAssignedToUserController);
 
 router.post(
   '/new',

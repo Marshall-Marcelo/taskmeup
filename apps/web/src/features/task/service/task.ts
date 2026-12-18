@@ -3,6 +3,7 @@ import type {
   MessageResponse,
   NewTask,
   UpdateTask,
+  UserTask,
 } from '@taskmeup/shared';
 
 import { ApiService } from '@/lib/api';
@@ -32,6 +33,14 @@ class TaskService extends ApiService {
         method: 'GET',
       },
     );
+    return data;
+  }
+
+  async getUserTasks(): Promise<UserTask[]> {
+    const data: UserTask[] = await this.handleFetch(`/task/list`, {
+      method: 'GET',
+    });
+
     return data;
   }
 

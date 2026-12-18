@@ -24,6 +24,13 @@ export function useGetWorkspaceTasks(workspaceId: string, currentTab: string) {
   });
 }
 
+export function useGetAssignedTasks() {
+  return useQuery({
+    queryKey: queryKeys.user.tasks(),
+    queryFn: () => taskService.getUserTasks(),
+  });
+}
+
 export function useUpdateSelectedTask(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({

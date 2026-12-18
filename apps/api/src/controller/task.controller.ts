@@ -6,6 +6,7 @@ import {
 } from '@taskmeup/shared';
 import {
   createNewTask,
+  getTasksAssignedToUser,
   getTasksForWorkspace,
   updateTask,
 } from '../service/task.service.js';
@@ -64,6 +65,25 @@ export async function getTasksForWorkspaceController(
     const workspaceTasks = await getTasksForWorkspace(workspaceId);
 
     res.status(200).json(workspaceTasks);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getTasksAssignedToUserController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.userId;
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    const userTasks = await getTasksAssignedToUser(userId);
+
+    res.status(200).json(userTasks);
   } catch (error) {
     next(error);
   }

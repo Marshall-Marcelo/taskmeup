@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { FaceSlightlyFrowning } from 'lucide-react';
 
 import {
   Item,
@@ -42,7 +43,10 @@ const MessageRequestsPage = () => {
           )}
         </ItemGroup>
       ) : (
-        <span className="px-3">No message requests found</span>
+        <div className="grid place-items-center">
+          <FaceSlightlyFrowning />
+          <span>No message requests found</span>
+        </div>
       )}
     </div>
   );

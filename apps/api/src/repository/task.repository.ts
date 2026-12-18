@@ -1,5 +1,11 @@
 import { pool } from '../configs/db.js';
-import type { NewTask, Task_DB, UpdateTask } from '@taskmeup/shared';
+import type {
+  NewTask,
+  Task_DB,
+  UpdateTask,
+  UserTask_DB,
+  WorkspaceList_DB,
+} from '@taskmeup/shared';
 
 export async function createTask(
   newTask: NewTask,
@@ -91,6 +97,113 @@ export async function getTasksForWorkspace(
   );
 
   return result.rows;
+}
+
+export async function getTasksForUser(userId: string) {
+  // const [activeWorkspacesResult, userTaskAssignmentsResult] = await Promise.all(
+  //   [
+  //     pool.query<WorkspaceList_DB>(
+  //       `SELECT DISTINCT w.workspace_id, w.workspace_name
+  //    FROM workspace w
+  //    INNER JOIN tasks t
+  //       ON t.workspace_id = w.workspace_id
+  //    INNER JOIN task_assignments ta
+  //       ON ta.task_id = t.task_id AND ta.user_id = $1`,
+  //       [userId],
+  //     ),
+
+  //     pool.query<Task_DB>(
+  //       `SELECT
+  //     t.*,
+  //     JSON_AGG(
+  //       JSON_BUILD_OBJECT(
+  //         'userId', member.user_id,
+  //         'firstName', member.first_name,
+  //         'lastName', member.last_name
+  //       )
+  //     ) as members,
+  //     JSON_BUILD_OBJECT(
+  //     'userId', creator.user_id,
+  //     'firstName', creator.first_name,
+  //     'lastName', creator.last_name
+  //     ) as "taskCreator"
+  //     FROM tasks t
+  //     INNER JOIN task_assignments ta
+  //       ON ta.task_id =  t.task_id AND ta.user_id = $1
+  //     INNER JOIN users creator
+  //       ON creator.user_id = t.created_by
+  //     LEFT JOIN task_assignments all_ta
+  //       ON all_ta.task_id = t.task_id
+  //     LEFT JOIN users member
+  //       ON all_ta.user_id = member.user_id
+  //     GROUP BY t.task_id, creator.user_id;`,
+  //       [userId],
+  //     ),
+  //   ],
+  // );
+  const activeWorkspacesResult = await pool.query<WorkspaceList_DB>(
+    `SELECT DISTINCT w.workspace_id, w.workspace_name
+     FROM workspace w
+     INNER JOIN tasks t
+        ON t.workspace_id = w.workspace_id
+     INNER JOIN task_assignments ta
+        ON ta.task_id = t.task_id AND ta.user_id = $1`,
+    [userId],
+  );
+
+  const userTaskAssignmentsResult = await pool.query<Task_DB>(
+    `SELECT
+      t.*,
+      JSON_AGG(
+        JSON_BUILD_OBJECT(
+          'userId', member.user_id,
+          'firstName', member.first_name,
+          'lastName', member.last_name
+        )
+      ) as members,
+      JSON_BUILD_OBJECT(
+      'userId', creator.user_id,
+      'firstName', creator.first_name,
+      'lastName', creator.last_name
+      ) as "taskCreator"
+      FROM tasks t
+      INNER JOIN task_assignments ta
+        ON ta.task_id =  t.task_id AND ta.user_id = $1
+      INNER JOIN users creator
+        ON creator.user_id = t.created_by
+      LEFT JOIN task_assignments all_ta
+        ON all_ta.task_id = t.task_id
+      LEFT JOIN users member
+        ON all_ta.user_id = member.user_id
+      GROUP BY t.task_id, creator.user_id
+      ORDER BY t.due_date ASC NULLS LAST`,
+    [userId],
+  );
+
+  const activeWorkspaces = activeWorkspacesResult.rows;
+  const userTaskAssignments = userTaskAssignmentsResult.rows;
+
+  const userTasksPerWorkspace: UserTask_DB[] = [];
+
+  for (const workspace of activeWorkspaces) {
+    const workspaceDetail: UserTask_DB = {
+      workspace_id: workspace.workspace_id,
+      workspace_name: workspace.workspace_name,
+      tasks: [],
+    };
+
+    userTasksPerWorkspace.push(workspaceDetail);
+  }
+
+  for (const task of userTaskAssignments) {
+    for (const workspace of userTasksPerWorkspace) {
+      if (task.workspace_id === workspace.workspace_id) {
+        workspace.tasks.push(task);
+      }
+    }
+  }
+
+  return userTasksPerWorkspace;
 }
 
 export async function updateTask(updatedTask: UpdateTask) {

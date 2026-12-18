@@ -51,3 +51,15 @@ export interface AssignedMembers {
   firstName: string;
   lastName: string;
 }
+
+export interface UserTask_DB {
+  workspace_id: string;
+  workspace_name: string;
+  tasks: Task_DB[];
+}
+
+export interface UserTask {
+  workspaceId: string;
+  workspaceName: string;
+  tasks: Task[];
+}
