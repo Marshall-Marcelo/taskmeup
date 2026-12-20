@@ -11,8 +11,15 @@ import {
   doesWorkspaceExist,
   renameWorkspace,
   deleteWorkspace,
+  setRoleToMember,
+  setRoleToModerator,
+  removeMember,
 } from '../service/workspace.service.js';
-import { UnauthorizedError, BadRequestError } from '@taskmeup/shared';
+import {
+  UnauthorizedError,
+  BadRequestError,
+  ForbiddenError,
+} from '@taskmeup/shared';
 import { v7 } from 'uuid';
 
 export async function createNewWorkspaceController(
@@ -54,24 +61,6 @@ export async function getWorkspaceDetailsController(
     const workspace = await getWorkspaceDetails(workspaceId);
 
     res.status(200).json(workspace);
-  } catch (error) {
-    next(error);
-  }
-}
-
-export async function getWorkspaceRoleController(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  try {
-    const workspaceRole = req.role;
-
-    if (!workspaceRole) {
-      throw new UnauthorizedError('Invalid Permissions');
-    }
-
-    res.status(200).json(workspaceRole);
   } catch (error) {
     next(error);
   }
@@ -270,7 +259,86 @@ export async function deleteWorkspaceController(
 
     const isDeleted = await deleteWorkspace(workspaceId);
 
+    if (!isDeleted) {
+      throw new ForbiddenError('This is a primary workspace');
+    }
+
     res.status(200).json({ message: 'Workspace deletion success' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function setRoleToMemberController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+    const { memberId } = req.body;
+
+    if (typeof workspaceId !== 'string' || typeof memberId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const isUpdated = await setRoleToMember(workspaceId, memberId);
+
+    if (!isUpdated) {
+      throw new BadRequestError('Unable to update member role');
+    }
+
+    res.status(200).json({ message: 'Member role updated to member' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function setRoleToModeratorController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+    const { memberId } = req.body;
+
+    if (typeof workspaceId !== 'string' || typeof memberId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const isUpdated = await setRoleToModerator(workspaceId, memberId);
+
+    if (!isUpdated) {
+      throw new BadRequestError('Unable to update member role');
+    }
+
+    res.status(200).json({ message: 'Member role updated to moderator' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function removeMemberController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+    const { memberId } = req.body;
+
+    if (typeof workspaceId !== 'string' || typeof memberId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const isRemoved = await removeMember(workspaceId, memberId);
+
+    if (!isRemoved) {
+      throw new BadRequestError('Unable to remove member');
+    }
+
+    res.status(200).json({ message: 'Member removed successfully' });
   } catch (error) {
     next(error);
   }

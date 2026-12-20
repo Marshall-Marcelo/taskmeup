@@ -6,6 +6,7 @@ export interface Workspace {
   workspaceName: string;
   createdAt: string;
   updatedAt: string | null;
+  isPrimary: boolean;
 }
 
 export interface Workspace_DB {
@@ -14,11 +15,12 @@ export interface Workspace_DB {
   workspace_name: string;
   created_at: string;
   updated_at: string | null;
+  is_primary: boolean;
 }
 
 export interface NewWorkspace extends Omit<
   Workspace,
-  'createdAt' | 'updatedAt'
+  'createdAt' | 'updatedAt' | 'isPrimary'
 > {}
 
 type WorkspaceRoles = 'member' | 'moderator' | 'owner';

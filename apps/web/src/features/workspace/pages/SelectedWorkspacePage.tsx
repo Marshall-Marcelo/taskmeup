@@ -239,15 +239,18 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
             <CardHeader>
               <CardTitle className="flex flex-row items-center justify-between">
                 <span>Members</span>
-                {(role === 'moderator' || role === 'owner') && (
-                  <InviteMemberDialog />
-                )}
+                {(role === 'moderator' || role === 'owner') &&
+                  !workspace.isPrimary && <InviteMemberDialog />}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <ItemGroup>
                 {workspaceMembers?.map((member) => (
-                  <MemberDisplay key={member.userId} member={member} />
+                  <MemberDisplay
+                    key={member.userId}
+                    member={member}
+                    workspaceId={workspace.workspaceId}
+                  />
                 ))}
               </ItemGroup>
             </CardContent>
@@ -350,6 +353,9 @@ const DeletWorkspaceDialog = ({ workspaceName, workspaceId }: DialogProps) => {
       onSuccess: (data) => {
         toast.success(data.message);
         window.location.reload();
+      },
+      onError: (data) => {
+        toast.error(data.message);
       },
     });
   };

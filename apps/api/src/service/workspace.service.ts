@@ -13,6 +13,9 @@ import {
   doesWorkspaceExist as doesWorkspaceExist_repo,
   deleteWorkspace as deleteWorkspace_repo,
   renameWorkspace as renameWorkspace_repo,
+  setRoleToMember as setRoleToMember_repo,
+  setRoleToModerator as setRoleToModerator_repo,
+  removeMember as removeMember_repo,
 } from '../repository/workspace.repository.js';
 import { v7 } from 'uuid';
 import {
@@ -81,6 +84,7 @@ export async function getWorkspaceDetails(workspaceId: string) {
     workspaceName: workspace.workspace_name,
     createdAt: workspace.created_at,
     updatedAt: workspace.updated_at ?? null,
+    isPrimary: workspace.is_primary,
   };
 
   return parsedWorkspace;
@@ -201,4 +205,22 @@ export async function deleteWorkspace(workspaceId: string) {
   const isDeleted = await deleteWorkspace_repo(workspaceId);
 
   return isDeleted;
+}
+
+export async function setRoleToMember(workspaceId: string, userId: string) {
+  const isUpdated = await setRoleToMember_repo(workspaceId, userId);
+
+  return isUpdated;
+}
+
+export async function setRoleToModerator(workspaceId: string, userId: string) {
+  const isUpdated = await setRoleToModerator_repo(workspaceId, userId);
+
+  return isUpdated;
+}
+
+export async function removeMember(workspaceId: string, userId: string) {
+  const isRemoved = await removeMember_repo(workspaceId, userId);
+
+  return isRemoved;
 }

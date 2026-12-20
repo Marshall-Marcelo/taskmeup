@@ -91,7 +91,8 @@ export async function getWorkspaces(
      FROM workspace_members wm
      INNER JOIN workspace w
      ON w.workspace_id = wm.workspace_id
-     WHERE wm.user_id = $1`,
+     WHERE wm.user_id = $1
+     ORDER BY w.is_primary DESC, w.created_at ASC`,
     [userId],
   );
 
@@ -108,7 +109,12 @@ export async function getWorkspaceMembers(
      INNER JOIN users u
      ON u.user_id = wm.user_id
      WHERE w.workspace_id = $1
-    `,
+     ORDER BY
+        CASE wm.role
+          WHEN 'owner' THEN 1
+          WHEN 'moderator' THEN 2
+          WHEN 'member' THEN 3
+        END ASC`,
     [workspaceId],
   );
 
@@ -272,7 +278,7 @@ export async function doesWorkspaceExist(workspaceId: string) {
 export async function deleteWorkspace(workspaceId: string) {
   const result = await pool.query(
     `DELETE FROM workspace
-     WHERE workspace_id = $1`,
+     WHERE workspace_id = $1 AND is_primary = FALSE`,
     [workspaceId],
   );
 
@@ -288,6 +294,38 @@ export async function renameWorkspace(
      SET workspace_name = $1
      WHERE workspace_id = $2`,
     [workspaceName, workspaceId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function setRoleToModerator(workspaceId: string, userId: string) {
+  const result = await pool.query(
+    `UPDATE workspace_members
+     SET role = 'moderator'
+     WHERE workspace_id = $1 AND user_id = $2`,
+    [workspaceId, userId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function setRoleToMember(workspaceId: string, userId: string) {
+  const result = await pool.query(
+    `UPDATE workspace_members
+     SET role = 'member'
+     WHERE workspace_id = $1 AND user_id = $2`,
+    [workspaceId, userId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function removeMember(workspaceId: string, userId: string) {
+  const result = await pool.query(
+    `DELETE FROM workspace_members
+     WHERE workspace_id = $1 AND user_id = $2`,
+    [workspaceId, userId],
   );
 
   return (result.rowCount ?? 0) > 0;

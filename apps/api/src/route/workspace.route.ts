@@ -5,7 +5,6 @@ import {
   getWorkspaceDetailsController,
   getWorkspacesController,
   getWorkspaceMembersController,
-  getWorkspaceRoleController,
   inviteUserToWorkspaceController,
   getUserWorkspaceInvitesController,
   denyWorkspaceInviteController,
@@ -13,6 +12,9 @@ import {
   verifyWorkspaceExistenceController,
   renameWorkspaceController,
   deleteWorkspaceController,
+  setRoleToMemberController,
+  setRoleToModeratorController,
+  removeMemberController,
 } from '../controller/workspace.controller.js';
 import { verifyAccessToken } from '../middleware/auth.middleware.js';
 import {
@@ -43,12 +45,7 @@ router.get(
   validateWorkspaceId('params'),
   getWorkspaceMembersController,
 );
-router.get(
-  '/:workspaceId/role',
-  verifyAccessToken,
-  validateWorkspaceId('params'),
-  getWorkspaceRoleController,
-);
+
 router.post(
   '/:workspaceId/invite',
   verifyAccessToken,
@@ -70,6 +67,27 @@ router.delete(
   validateWorkspaceId('params'),
   validateRole(['owner']),
   deleteWorkspaceController,
+);
+router.patch(
+  '/:workspaceId/role-member',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner']),
+  setRoleToMemberController,
+);
+router.patch(
+  '/:workspaceId/role-moderator',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner']),
+  setRoleToModeratorController,
+);
+router.delete(
+  '/:workspaceId/remove-member',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner']),
+  removeMemberController,
 );
 
 // General Routes

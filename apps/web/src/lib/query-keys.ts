@@ -6,9 +6,6 @@ export const queryKeys = {
 
     invites: () => [...queryKeys.user.all(), 'invites'] as const,
 
-    // role: (workspaceId: string) =>
-    //   [...queryKeys.user.all(), 'role', workspaceId] as const,
-
     notifications: () => [...queryKeys.user.all(), 'notifications'] as const,
 
     requests: () => [...queryKeys.user.all(), 'message-requests'] as const,

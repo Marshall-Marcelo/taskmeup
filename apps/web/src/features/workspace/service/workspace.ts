@@ -66,17 +66,6 @@ class WorkspaceService extends ApiService {
     return data;
   }
 
-  // async getWorkspaceRole(workspaceId: string): Promise<string> {
-  //   const data: string = await this.handleFetch(
-  //     `/workspace/${workspaceId}/role`,
-  //     {
-  //       method: 'GET',
-  //     },
-  //   );
-
-  //   return data;
-  // }
-
   async inviteUser(
     workspaceId: string,
     userEmailOrIdInput: string,
@@ -127,8 +116,6 @@ class WorkspaceService extends ApiService {
     workspaceName: string,
     workspaceId: string,
   ): Promise<MessageResponse> {
-    // const workspaceId = renameWorkspace.workspaceId;
-
     const data: MessageResponse = await this.handleFetch(
       `/workspace/${workspaceId}/rename`,
       {
@@ -148,6 +135,48 @@ class WorkspaceService extends ApiService {
       },
     );
 
+    return data;
+  }
+
+  async setRoleToMember(
+    workspaceId: string,
+    memberId: string,
+  ): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/workspace/${workspaceId}/role-member`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ memberId }),
+      },
+    );
+    return data;
+  }
+
+  async setRoleToModerator(
+    workspaceId: string,
+    memberId: string,
+  ): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/workspace/${workspaceId}/role-moderator`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ memberId }),
+      },
+    );
+    return data;
+  }
+
+  async removeMember(
+    workspaceId: string,
+    memberId: string,
+  ): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/workspace/${workspaceId}/remove-member`,
+      {
+        method: 'DELETE',
+        body: JSON.stringify({ memberId }),
+      },
+    );
     return data;
   }
 }

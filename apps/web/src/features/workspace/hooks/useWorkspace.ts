@@ -39,13 +39,6 @@ export function useGetWorkspaceMembers(
   });
 }
 
-// export function useGetWorkspaceRole(workspaceId: string) {
-//   return useQuery({
-//     queryKey: queryKeys.user.role(workspaceId),
-//     queryFn: () => workspaceService.getWorkspaceRole(workspaceId),
-//   });
-// }
-
 export function useInviteUser(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -95,17 +88,6 @@ export function useDoesWorkspaceExist(workspaceId: string) {
   });
 }
 
-// export function useRenameWorkspace() {
-//   const queryClient = useQueryClient();
-//   return useMutation({
-//     mutationFn: (renameWorkspace: RenameWorkspace) =>
-//       workspaceService.renameWorksace(renameWorkspace),
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: queryKeys.workspace.all() });
-//     },
-//   });
-// }
-
 export function useRenameWorkspace(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -124,6 +106,45 @@ export function useDeleteWorkspace(workspaceId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.workspace.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.user.all() });
+    },
+  });
+}
+
+export function useSetRoleToMember(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: string) =>
+      workspaceService.setRoleToMember(workspaceId, memberId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspace.members(workspaceId),
+      });
+    },
+  });
+}
+
+export function useSetRoleToModerator(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: string) =>
+      workspaceService.setRoleToModerator(workspaceId, memberId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspace.members(workspaceId),
+      });
+    },
+  });
+}
+
+export function useRemoveMember(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: string) =>
+      workspaceService.removeMember(workspaceId, memberId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspace.members(workspaceId),
+      });
     },
   });
 }

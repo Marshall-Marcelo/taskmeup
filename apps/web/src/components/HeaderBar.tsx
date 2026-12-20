@@ -145,7 +145,7 @@ const HeaderDropdown = ({ workspaces }: HeaderDropdownProps) => {
                   )
                 }
                 key={workspace.workspaceName}
-                className="focus:bg-transparent data-highlighted:bg-transparent"
+                className="focus:bg-transparent data-highlighted:bg-transparent hover:cursor-pointer"
               >
                 {workspace.workspaceName}
               </DropdownMenuItem>
