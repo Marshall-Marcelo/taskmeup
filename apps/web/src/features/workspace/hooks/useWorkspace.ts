@@ -39,12 +39,12 @@ export function useGetWorkspaceMembers(
   });
 }
 
-export function useGetWorkspaceRole(workspaceId: string) {
-  return useQuery({
-    queryKey: queryKeys.user.role(workspaceId),
-    queryFn: () => workspaceService.getWorkspaceRole(workspaceId),
-  });
-}
+// export function useGetWorkspaceRole(workspaceId: string) {
+//   return useQuery({
+//     queryKey: queryKeys.user.role(workspaceId),
+//     queryFn: () => workspaceService.getWorkspaceRole(workspaceId),
+//   });
+// }
 
 export function useInviteUser(workspaceId: string) {
   const queryClient = useQueryClient();
@@ -84,6 +84,46 @@ export function useAcceptWorkspaceInvite() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.invites() });
       queryClient.invalidateQueries({ queryKey: queryKeys.workspace.list() });
+    },
+  });
+}
+
+export function useDoesWorkspaceExist(workspaceId: string) {
+  return useQuery({
+    queryKey: queryKeys.workspace.exist(workspaceId),
+    queryFn: () => workspaceService.doesWorkspaceExist(workspaceId),
+  });
+}
+
+// export function useRenameWorkspace() {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: (renameWorkspace: RenameWorkspace) =>
+//       workspaceService.renameWorksace(renameWorkspace),
+//     onSuccess: () => {
+//       queryClient.invalidateQueries({ queryKey: queryKeys.workspace.all() });
+//     },
+//   });
+// }
+
+export function useRenameWorkspace(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (workspaceName: string) =>
+      workspaceService.renameWorksace(workspaceName, workspaceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.workspace.all() });
+    },
+  });
+}
+
+export function useDeleteWorkspace(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => workspaceService.deleteWorkspace(workspaceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.workspace.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.all() });
     },
   });
 }

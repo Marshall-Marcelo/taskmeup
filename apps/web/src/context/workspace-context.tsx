@@ -1,14 +1,16 @@
 import { createContext, useState } from 'react';
 
-import { useGetWorkspaceRole } from '@/features/workspace/hooks/useWorkspace';
+// import { useGetWorkspaceRole } from '@/features/workspace/hooks/useWorkspace';
 
 interface WorkspaceContextType {
   workspaceId: string;
   setWorkspaceId: React.Dispatch<React.SetStateAction<string>>;
   workspaceName: string;
   setWorkspaceName: React.Dispatch<React.SetStateAction<string>>;
-  role: string | undefined;
-  isRefreshingRole: boolean;
+  role: string | null | undefined;
+  setRole: React.Dispatch<React.SetStateAction<string | null | undefined>>;
+
+  // isRefreshingRole: boolean;
 }
 
 export const WorkspaceContext = createContext<WorkspaceContextType | undefined>(
@@ -22,8 +24,9 @@ type Props = {
 export function WorkspaceProvider({ children }: Props) {
   const [workspaceId, setWorkspaceId] = useState<string>('');
   const [workspaceName, setWorkspaceName] = useState<string>('');
-  const { data: role, isPending: isRefreshingRole } =
-    useGetWorkspaceRole(workspaceId);
+  const [role, setRole] = useState<string | null | undefined>(null);
+  // const { data: role, isPending: isRefreshingRole } =
+  //   useGetWorkspaceRole(workspaceId);
 
   console.log(role, workspaceId);
 
@@ -35,7 +38,8 @@ export function WorkspaceProvider({ children }: Props) {
         workspaceName,
         setWorkspaceName,
         role,
-        isRefreshingRole,
+        setRole,
+        // isRefreshingRole,
       }}
     >
       {children}

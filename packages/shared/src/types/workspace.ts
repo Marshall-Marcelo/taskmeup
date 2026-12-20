@@ -42,11 +42,13 @@ export interface WorkspaceMembers_DB {
 export interface WorkspaceList {
   workspaceId: string;
   workspaceName: string;
+  role?: string | null;
 }
 
 export interface WorkspaceList_DB {
   workspace_id: string;
   workspace_name: string;
+  role?: string | null;
 }
 
 type WorkspaceInviteStatus = 'pending' | 'denied' | 'accepted';

@@ -62,6 +62,29 @@ export async function loginUserController(
   }
 }
 
+export async function logoutUserController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+    });
+    res.clearCookie('accessToken', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+    });
+
+    res.status(200).json({ message: 'Logout Success' });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function refreshCurrentUserController(
   req: Request,
   res: Response,

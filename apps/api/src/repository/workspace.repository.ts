@@ -87,12 +87,11 @@ export async function getWorkspaces(
   userId: string,
 ): Promise<WorkspaceList_DB[]> {
   const result = await pool.query<WorkspaceList_DB>(
-    `SELECT w.workspace_id, w.workspace_name
+    `SELECT w.workspace_id, w.workspace_name, wm.role
      FROM workspace_members wm
      INNER JOIN workspace w
      ON w.workspace_id = wm.workspace_id
-     WHERE wm.user_id = $1
-    `,
+     WHERE wm.user_id = $1`,
     [userId],
   );
 
@@ -258,4 +257,38 @@ export async function acceptWorkspaceInvite(
   } finally {
     client.release();
   }
+}
+
+export async function doesWorkspaceExist(workspaceId: string) {
+  const result = await pool.query(
+    `SELECT 1 FROM workspace
+     WHERE workspace_id = $1`,
+    [workspaceId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function deleteWorkspace(workspaceId: string) {
+  const result = await pool.query(
+    `DELETE FROM workspace
+     WHERE workspace_id = $1`,
+    [workspaceId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function renameWorkspace(
+  workspaceName: string,
+  workspaceId: string,
+) {
+  const result = await pool.query(
+    `UPDATE workspace
+     SET workspace_name = $1
+     WHERE workspace_id = $2`,
+    [workspaceName, workspaceId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
 }

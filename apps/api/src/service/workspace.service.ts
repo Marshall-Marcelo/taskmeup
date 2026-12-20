@@ -10,6 +10,9 @@ import {
   getUserWorkspaceInvites as getUserWorkspaceInvites_repo,
   acceptWorkspaceInvite as acceptWorkspaceInvite_repo,
   denyWorkspaceInvite as denyWorkspaceInvite_repo,
+  doesWorkspaceExist as doesWorkspaceExist_repo,
+  deleteWorkspace as deleteWorkspace_repo,
+  renameWorkspace as renameWorkspace_repo,
 } from '../repository/workspace.repository.js';
 import { v7 } from 'uuid';
 import {
@@ -89,6 +92,7 @@ export async function getWorkspaces(userId: string) {
   const parsedWorkspaces: WorkspaceList[] = workspaces.map((workspace) => ({
     workspaceId: workspace.workspace_id,
     workspaceName: workspace.workspace_name,
+    role: workspace.role ?? null,
   }));
 
   return parsedWorkspaces;
@@ -176,4 +180,25 @@ export async function acceptWorkspaceInvite(
   );
 
   return isAccepted;
+}
+
+export async function doesWorkspaceExist(workspaceId: string) {
+  const isExist = await doesWorkspaceExist_repo(workspaceId);
+
+  return isExist;
+}
+
+export async function renameWorkspace(
+  workspaceId: string,
+  workspaceName: string,
+) {
+  const isRenamed = await renameWorkspace_repo(workspaceName, workspaceId);
+
+  return isRenamed;
+}
+
+export async function deleteWorkspace(workspaceId: string) {
+  const isDeleted = await deleteWorkspace_repo(workspaceId);
+
+  return isDeleted;
 }

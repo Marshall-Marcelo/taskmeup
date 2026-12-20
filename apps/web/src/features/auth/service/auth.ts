@@ -34,6 +34,14 @@ class AuthService extends ApiService {
     return data;
   }
 
+  async logout(): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(`/auth/logout`, {
+      method: 'POST',
+    });
+
+    return data;
+  }
+
   async refreshUser(): Promise<LoggedInUser> {
     const data: LoggedInUser = await this.handleFetch(`/auth/me`, {
       method: 'GET',

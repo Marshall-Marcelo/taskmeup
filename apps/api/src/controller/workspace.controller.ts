@@ -8,6 +8,9 @@ import {
   getUserWorkspaceInvites,
   denyWorkspaceInvite,
   acceptWorkspaceInvite,
+  doesWorkspaceExist,
+  renameWorkspace,
+  deleteWorkspace,
 } from '../service/workspace.service.js';
 import { UnauthorizedError, BadRequestError } from '@taskmeup/shared';
 import { v7 } from 'uuid';
@@ -207,6 +210,67 @@ export async function acceptWorkspaceInviteController(
     await acceptWorkspaceInvite(invitationId, workspaceId, userId);
 
     res.status(201).json({ message: 'Workspace invitation accepted' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function verifyWorkspaceExistenceController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+
+    if (typeof workspaceId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const isExist = await doesWorkspaceExist(workspaceId);
+
+    res.status(200).json(isExist);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function renameWorkspaceController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+    const { workspaceName } = req.body;
+
+    if (typeof workspaceId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const isRenamed = await renameWorkspace(workspaceId, workspaceName);
+
+    res.status(200).json({ message: 'Workspace rename success' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteWorkspaceController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+
+    if (typeof workspaceId !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
+
+    const isDeleted = await deleteWorkspace(workspaceId);
+
+    res.status(200).json({ message: 'Workspace deletion success' });
   } catch (error) {
     next(error);
   }

@@ -11,6 +11,17 @@ import type {
 import { ApiService } from '@/lib/api';
 
 class WorkspaceService extends ApiService {
+  async doesWorkspaceExist(workspaceId: string): Promise<boolean> {
+    const data: boolean = await this.handleFetch(
+      `/workspace/${workspaceId}/check`,
+      {
+        method: 'GET',
+      },
+    );
+
+    return data;
+  }
+
   async createNewWorkspace(
     workspaceName: string,
   ): Promise<NewWorkspaceResponse> {
@@ -55,16 +66,16 @@ class WorkspaceService extends ApiService {
     return data;
   }
 
-  async getWorkspaceRole(workspaceId: string): Promise<string> {
-    const data: string = await this.handleFetch(
-      `/workspace/${workspaceId}/role`,
-      {
-        method: 'GET',
-      },
-    );
+  // async getWorkspaceRole(workspaceId: string): Promise<string> {
+  //   const data: string = await this.handleFetch(
+  //     `/workspace/${workspaceId}/role`,
+  //     {
+  //       method: 'GET',
+  //     },
+  //   );
 
-    return data;
-  }
+  //   return data;
+  // }
 
   async inviteUser(
     workspaceId: string,
@@ -108,6 +119,34 @@ class WorkspaceService extends ApiService {
         invitationId: invitationDetails.invitationId,
       }),
     });
+
+    return data;
+  }
+
+  async renameWorksace(
+    workspaceName: string,
+    workspaceId: string,
+  ): Promise<MessageResponse> {
+    // const workspaceId = renameWorkspace.workspaceId;
+
+    const data: MessageResponse = await this.handleFetch(
+      `/workspace/${workspaceId}/rename`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ workspaceName }),
+      },
+    );
+
+    return data;
+  }
+
+  async deleteWorkspace(workspaceId: string): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      `/workspace/${workspaceId}/delete`,
+      {
+        method: 'DELETE',
+      },
+    );
 
     return data;
   }

@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { Fragment } from 'react';
+import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -7,7 +10,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { ItemGroup } from '@/components/ui/item';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Item, ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskDisplay } from '@/features/task';
@@ -16,16 +28,19 @@ import InviteMemberDialog from '@/features/workspace/components/InviteMemberDial
 import MemberDisplay from '@/features/workspace/components/MemberDisplay';
 import NewTaskDialog from '@/features/workspace/components/NewTaskDialog';
 import {
+  useDeleteWorkspace,
   useGetWorkspaceDetails,
   useGetWorkspaceMembers,
+  useRenameWorkspace,
 } from '@/features/workspace/hooks/useWorkspace';
-
+import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 type Props = {
   workspaceId: string;
 };
 
 const SelectedWorkspacePage = ({ workspaceId }: Props) => {
   const [activeTab, setActiveTab] = useState('overview');
+  const { role } = useWorkspaceContext();
 
   const {
     data: workspace,
@@ -63,7 +78,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+          {role === 'owner' && (
+            <TabsTrigger value="settings">Settings</TabsTrigger>
+          )}
         </TabsList>
         <TabsContent value="overview">
           <Card>
@@ -90,9 +107,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                 <Spinner />
               ) : (
                 tasks?.map(({ priority, tasks }) => (
-                  <>
+                  <Fragment key={priority}>
                     {priority === 'high' && (
-                      <div key="high-task" className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-1">
                         <h3 className="border-b-2 border-red-500 font-bold">
                           High Priority Tasks
                         </h3>
@@ -122,7 +139,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                       </div>
                     )}
                     {priority === 'medium' && (
-                      <div key="medium-task" className="flex flex-col">
+                      <div className="flex flex-col">
                         <h3 className="border-b-2 border-yellow-500 font-bold">
                           Medium Priority Tasks
                         </h3>
@@ -152,7 +169,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                       </div>
                     )}
                     {priority === 'low' && (
-                      <div key="low-task" className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-1">
                         <h3 className="border-b-2 border-green-500 font-bold">
                           Low Priority Tasks
                         </h3>
@@ -182,7 +199,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                       </div>
                     )}
                     {priority === 'completed' && (
-                      <div key="complete-task" className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-1">
                         <h3 className="border-b-2 border-blue-500 font-bold">
                           Completed Tasks
                         </h3>
@@ -211,7 +228,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                         )}
                       </div>
                     )}
-                  </>
+                  </Fragment>
                 ))
               )}
             </CardContent>
@@ -222,7 +239,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
             <CardHeader>
               <CardTitle className="flex flex-row items-center justify-between">
                 <span>Members</span>
-                <InviteMemberDialog />
+                {(role === 'moderator' || role === 'owner') && (
+                  <InviteMemberDialog />
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -237,14 +256,126 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
         <TabsContent value="settings">
           <Card>
             <CardHeader>
-              <CardTitle>Settings</CardTitle>
-              <CardDescription>Settings</CardDescription>
+              <CardTitle>Workspace Settings</CardTitle>
             </CardHeader>
-            <CardContent>Settings</CardContent>
+            <CardContent className="flex flex-col gap-2">
+              <Item>
+                <ItemContent>
+                  <ItemTitle>Rename Workspace</ItemTitle>
+                  <RenameDialog
+                    workspaceName={workspace.workspaceName}
+                    workspaceId={workspace.workspaceId}
+                  />
+                </ItemContent>
+              </Item>
+              <Item>
+                <ItemContent>
+                  <ItemTitle>Delete Workspace</ItemTitle>
+                  <DeletWorkspaceDialog
+                    workspaceId={workspace.workspaceId}
+                    workspaceName={workspace.workspaceName}
+                  />
+                </ItemContent>
+              </Item>
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
     </div>
+  );
+};
+
+type DialogProps = {
+  workspaceName: string;
+  workspaceId: string;
+};
+
+const RenameDialog = ({ workspaceName, workspaceId }: DialogProps) => {
+  const { mutate: rename, isPending } = useRenameWorkspace(workspaceId);
+  const [currName, setCurrName] = useState(workspaceName);
+  const [open, setIsOpen] = useState(false);
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {
+      setCurrName(workspaceName);
+    }
+  };
+
+  const handleSubmit = () => {
+    rename(currName, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+      },
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button variant={'outline'}>Change</Button>} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename Workspace</DialogTitle>
+        </DialogHeader>
+        <Input value={currName} onChange={(e) => setCurrName(e.target.value)} />
+        <Button
+          disabled={
+            currName.length === 0 || currName === workspaceName || isPending
+          }
+          className={'ml-auto w-fit px-6'}
+          onClick={handleSubmit}
+        >
+          Submit
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const DeletWorkspaceDialog = ({ workspaceName, workspaceId }: DialogProps) => {
+  const { mutate: deleteWorkspace, isPending } =
+    useDeleteWorkspace(workspaceId);
+  const [currName, setCurrName] = useState('');
+  const [open, setIsOpen] = useState(false);
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {
+      setCurrName('');
+    }
+  };
+
+  const handleSubmit = () => {
+    deleteWorkspace(undefined, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+        window.location.reload();
+      },
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button variant={'destructive'}>Delete</Button>} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete Workspace</DialogTitle>
+          <DialogDescription className={'text-xs'}>
+            Type <span className="text-red-500 italic">{workspaceName}</span> to
+            proceed with deletion
+          </DialogDescription>
+        </DialogHeader>
+        <Input value={currName} onChange={(e) => setCurrName(e.target.value)} />
+        <Button
+          onClick={handleSubmit}
+          disabled={currName !== workspaceName || isPending}
+          variant={'destructive'}
+          className={'ml-auto w-fit px-6'}
+        >
+          Submit
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 };
 

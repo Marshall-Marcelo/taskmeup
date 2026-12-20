@@ -10,6 +10,9 @@ import {
   getUserWorkspaceInvitesController,
   denyWorkspaceInviteController,
   acceptWorkspaceInviteController,
+  verifyWorkspaceExistenceController,
+  renameWorkspaceController,
+  deleteWorkspaceController,
 } from '../controller/workspace.controller.js';
 import { verifyAccessToken } from '../middleware/auth.middleware.js';
 import {
@@ -30,6 +33,11 @@ router.post('/accept', verifyAccessToken, acceptWorkspaceInviteController);
 
 // Nested Resource Routes
 router.get(
+  '/:workspaceId/check',
+  verifyAccessToken,
+  verifyWorkspaceExistenceController,
+);
+router.get(
   '/:workspaceId/members',
   verifyAccessToken,
   validateWorkspaceId('params'),
@@ -48,6 +56,20 @@ router.post(
   validateRole(['owner', 'moderator']),
   validateBody(InviteMemberSchema),
   inviteUserToWorkspaceController,
+);
+router.post(
+  '/:workspaceId/rename',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner']),
+  renameWorkspaceController,
+);
+router.delete(
+  '/:workspaceId/delete',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner']),
+  deleteWorkspaceController,
 );
 
 // General Routes

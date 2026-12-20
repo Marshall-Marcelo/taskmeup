@@ -5,6 +5,7 @@ import {
   loginUserController,
   refreshAccessTokenController,
   refreshCurrentUserController,
+  logoutUserController,
 } from '../controller/auth.controller.js';
 import { verifyAccessToken } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
@@ -16,6 +17,7 @@ const router: ExpressRouter = Router();
 router.post('/register', validateBody(NewUserSchema), registerUserController);
 router.post('/login', loginUserController);
 router.post('/refresh', refreshAccessTokenController);
+router.post('/logout', verifyAccessToken, logoutUserController);
 
 // Authorized Routes
 router.get('/me', verifyAccessToken, refreshCurrentUserController);

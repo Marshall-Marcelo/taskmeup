@@ -24,6 +24,8 @@ const MessagePage = () => {
     isPending: isFetchingDirectConversations,
   } = useGetDirectConversations(activeTab);
 
+  console.log(directConversations);
+
   return (
     <div className="flex flex-col gap-4">
       <Link className="ml-auto" to="/messages/new">

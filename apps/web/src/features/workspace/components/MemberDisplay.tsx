@@ -9,20 +9,24 @@ import {
   ItemHeader,
   ItemTitle,
 } from '@/components/ui/item';
+import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 
 type Props = {
   member: WorkspaceMembers;
 };
 
 const MemberDisplay = ({ member }: Props) => {
+  const { role } = useWorkspaceContext();
   const formmatedRole = member.role.toUpperCase();
   return (
     <Item className="border border-gray-200">
       <ItemHeader className="font-semibold">
         {member.firstName} {member.lastName}
-        <Button variant="ghost">
-          <Ellipsis />
-        </Button>
+        {(role === 'moderator' || role === 'owner') && (
+          <Button variant="ghost">
+            <Ellipsis />
+          </Button>
+        )}
       </ItemHeader>
       <ItemContent>
         <ItemTitle>{member.email}</ItemTitle>
