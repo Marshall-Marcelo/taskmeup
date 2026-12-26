@@ -1,4 +1,8 @@
-import { getUserNotifications as getUserNotifications_repo } from '../repository/notification.repository.js';
+import {
+  getUserNotifications as getUserNotifications_repo,
+  deleteNotification as deleteNotification_repo,
+  deleteAllNotification as deleteAllNotification_repo,
+} from '../repository/notification.repository.js';
 import { parseNotification } from '../utils/parse.js';
 import type { NotificationResponse } from '@taskmeup/shared';
 
@@ -25,4 +29,19 @@ export async function getUserNotifications(
   };
 
   return notificationResponse;
+}
+
+export async function deleteAllNotification(userId: string) {
+  const isCleared = await deleteAllNotification_repo(userId);
+
+  return isCleared;
+}
+
+export async function deleteNotification(
+  userId: string,
+  notifications: string[],
+) {
+  const isDeleted = await deleteNotification_repo(notifications, userId);
+
+  return isDeleted;
 }

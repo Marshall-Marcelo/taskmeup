@@ -3,6 +3,7 @@ import type { Notification, WorkspaceList } from '@taskmeup/shared';
 import { cn } from 'cn';
 import { ArrowDown, Bell, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -33,7 +34,11 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/features/auth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
-import { useGetNotifications } from '@/features/user/hooks/useNotification';
+import {
+  useDeleteAllNotification,
+  useDeleteNotification,
+  useGetNotifications,
+} from '@/features/user/hooks/useNotification';
 import { useGetWorkspaces } from '@/features/workspace/hooks/useWorkspace';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
 import { notificationTimeDateDisplay } from '@/lib/date';
@@ -216,10 +221,41 @@ const NotificationDrawer = ({
   hasNextPage,
   isFetchingNextPage,
 }: NotificationDrawerProps) => {
+  const { mutate: deleteNotification, isPending: isDeletingNotification } =
+    useDeleteNotification();
+  const {
+    mutate: deleteAllNotification,
+    isPending: isDeletingAllNotification,
+  } = useDeleteAllNotification();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [observerElement, setObserverElement] = useState<HTMLDivElement | null>(
     null,
   );
+
+  const handleDeleteNotification = (notificationId: string) => {
+    const notifications: string[] = [notificationId];
+
+    deleteNotification(notifications, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+      },
+      onError: (data) => {
+        toast.error(data.message);
+      },
+    });
+  };
+
+  const handleDeleteAllNotification = () => {
+    deleteAllNotification(undefined, {
+      onSuccess: (data) => {
+        toast.success(data.message);
+      },
+      onError: (data) => {
+        toast.error(data.message);
+      },
+    });
+  };
+
   useEffect(() => {
     if (!observerElement) return;
 
@@ -249,8 +285,22 @@ const NotificationDrawer = ({
     <Drawer swipeDirection="right">
       <DrawerTrigger nativeButton={false} render={<Bell />} />
       <DrawerContent>
-        <DrawerHeader className="flex flex-row justify-between items-center">
-          <DrawerTitle>Notifications</DrawerTitle>
+        <DrawerHeader className="flex flex-row justify-between items-start">
+          <div className="flex flex-col gap-1">
+            <DrawerTitle>Notifications</DrawerTitle>
+            {notifications.length > 0 && (
+              <div className="text-muted-foreground ">
+                <Button
+                  className={'p-0'}
+                  disabled={isDeletingNotification || isDeletingAllNotification}
+                  onClick={handleDeleteAllNotification}
+                  variant={'ghost'}
+                >
+                  Clear Notifications
+                </Button>
+              </div>
+            )}
+          </div>
           <DrawerClose
             render={
               <Button className={'p-0 h-fit'} variant={'ghost'}>
@@ -259,10 +309,25 @@ const NotificationDrawer = ({
             }
           />
         </DrawerHeader>
-        <ScrollArea ref={scrollAreaRef} className="h-[calc(100dvh-50px)]">
+
+        <ScrollArea ref={scrollAreaRef} className="h-[calc(100dvh-90px)]">
           <ItemGroup className="flex flex-col gap-2 p-4">
             {notifications.map((notification) => (
-              <Item key={notification.notificationId} variant={'outline'}>
+              <Item
+                className="relative"
+                key={notification.notificationId}
+                variant={'outline'}
+              >
+                <Button
+                  disabled={isDeletingNotification || isDeletingAllNotification}
+                  onClick={() =>
+                    handleDeleteNotification(notification.notificationId)
+                  }
+                  variant={'ghost'}
+                  className="absolute -top-2 -right-2"
+                >
+                  <X color="red" size={4} />
+                </Button>
                 <ItemContent>
                   <ItemTitle>{notification.title}</ItemTitle>
                   <ItemDescription>{notification.content}</ItemDescription>

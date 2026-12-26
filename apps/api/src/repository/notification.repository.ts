@@ -93,3 +93,26 @@ export async function getNotification(
 
   return result.rows[0];
 }
+
+export async function deleteNotification(
+  notifications: string[],
+  userId: string,
+) {
+  const result = await pool.query(
+    `DELETE FROM notifications
+     WHERE notification_id = ANY($1::uuid[]) AND user_id = $2`,
+    [notifications, userId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function deleteAllNotification(userId: string) {
+  const result = await pool.query(
+    `DELETE FROM notifications
+     WHERE user_id = $1`,
+    [userId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}

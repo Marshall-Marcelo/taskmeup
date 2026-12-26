@@ -1,4 +1,4 @@
-import type { NotificationResponse } from '@taskmeup/shared';
+import type { MessageResponse, NotificationResponse } from '@taskmeup/shared';
 
 import { ApiService } from '@/lib/api';
 
@@ -18,6 +18,26 @@ class NotificationService extends ApiService {
       `/notification/list?${params.toString()}`,
       {
         method: 'GET',
+      },
+    );
+
+    return data;
+  }
+
+  async deleteAllNotifications(): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch('/notification/all', {
+      method: 'DELETE',
+    });
+
+    return data;
+  }
+
+  async deleteNotification(notifications: string[]): Promise<MessageResponse> {
+    const data: MessageResponse = await this.handleFetch(
+      '/notification/selected',
+      {
+        method: 'DELETE',
+        body: JSON.stringify({ notifications }),
       },
     );
 
