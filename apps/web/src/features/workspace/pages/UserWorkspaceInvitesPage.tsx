@@ -67,7 +67,7 @@ const UserWorkspaceInvitesPage = () => {
           invites.map((invite) => {
             const fullName = `${invite.invitedBy.firstName} ${invite.invitedBy.lastName}`;
             return (
-              <Card>
+              <Card key={invite.invitationId}>
                 <CardHeader>
                   <CardTitle>{invite.workspace.workspaceName}</CardTitle>
                   <CardDescription className="flex flex-col">

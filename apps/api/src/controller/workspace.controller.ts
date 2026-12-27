@@ -165,13 +165,18 @@ export async function denyWorkspaceInviteController(
   next: NextFunction,
 ) {
   try {
+    const userId = req.userId;
     const { invitationId } = req.body;
+
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
 
     if (!invitationId) {
       throw new BadRequestError('Incomplete data');
     }
 
-    await denyWorkspaceInvite(invitationId);
+    await denyWorkspaceInvite(invitationId, userId);
 
     res.status(200).json({ message: 'Declined successfully' });
   } catch (error) {
@@ -327,16 +332,17 @@ export async function removeMemberController(
   try {
     const { workspaceId } = req.params;
     const { memberId } = req.body;
+    const userId = req.userId;
 
     if (typeof workspaceId !== 'string' || typeof memberId !== 'string') {
       throw new BadRequestError('Bad data');
     }
 
-    const isRemoved = await removeMember(workspaceId, memberId);
-
-    if (!isRemoved) {
-      throw new BadRequestError('Unable to remove member');
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
     }
+
+    await removeMember(workspaceId, memberId, userId);
 
     res.status(200).json({ message: 'Member removed successfully' });
   } catch (error) {

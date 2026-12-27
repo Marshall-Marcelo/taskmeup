@@ -148,6 +148,16 @@ export async function inviteUser(
       throw new ConflictError('You cannot invite yourself!');
     }
 
+    const memberCheck = await client.query(
+      `SELECT 1 FROM workspace_members
+       WHERE user_id = $1 AND workspace_id = $2`,
+      [invitedUserId, workspaceId],
+    );
+
+    if ((memberCheck.rowCount ?? 0) > 0) {
+      throw new ConflictError('User is already a member');
+    }
+
     const doesInviteExist = await client.query(
       `SELECT 1 FROM workspace_invitations
        WHERE workspace_id = $1 AND invited_user_id = $2 AND status != 'denied'`,
@@ -219,16 +229,52 @@ export async function getUserWorkspaceInvites(
   return result.rows;
 }
 
-export async function denyWorkspaceInvite(invitationId: string) {
-  const result = await pool.query(
-    ` UPDATE workspace_invitations
-      SET status = 'denied'
-      WHERE invitation_id = $1
-    `,
-    [invitationId],
-  );
+export async function denyWorkspaceInvite(
+  invitationId: string,
+  userId: string,
+) {
+  const client = await pool.connect();
 
-  return (result.rowCount ?? 0) > 0;
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `UPDATE workspace_invitations
+      SET status = 'denied'
+      WHERE invitation_id = $1`,
+      [invitationId],
+    );
+
+    const actorFetch = await client.query(
+      `SELECT invited_by FROM workspace_invitations
+       WHERE invitation_id = $1`,
+      [invitationId],
+    );
+
+    const actorId = actorFetch.rows[0]?.invited_by;
+
+    const userDetails = await getDisplayUserDetails(userId, client);
+
+    const notification = await createNotification(
+      client,
+      actorId,
+      userId,
+      'workspace_invitation',
+      'Workspace Invitation Declined',
+      `${userDetails.firstName} has declined the workspace invitation`,
+      'workspace_invitation',
+      invitationId,
+    );
+
+    await client.query('COMMIT');
+
+    return notification;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function acceptWorkspaceInvite(
@@ -255,8 +301,29 @@ export async function acceptWorkspaceInvite(
       [workspaceId, userId],
     );
 
+    const actorFetch = await client.query(
+      `SELECT invited_by FROM workspace_invitations
+       WHERE invitation_id = $1`,
+      [invitationId],
+    );
+
+    const actorId = actorFetch.rows[0]?.invited_by;
+
+    const userDetails = await getDisplayUserDetails(userId, client);
+
+    const notification = await createNotification(
+      client,
+      actorId,
+      userId,
+      'workspace_invitation',
+      'Workspace Invitation Accepted',
+      `${userDetails.firstName} has accepted the workspace invitation`,
+      'workspace_invitation',
+      invitationId,
+    );
+
     await client.query('COMMIT');
-    return true;
+    return notification;
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
@@ -321,12 +388,58 @@ export async function setRoleToMember(workspaceId: string, userId: string) {
   return (result.rowCount ?? 0) > 0;
 }
 
-export async function removeMember(workspaceId: string, userId: string) {
-  const result = await pool.query(
-    `DELETE FROM workspace_members
-     WHERE workspace_id = $1 AND user_id = $2`,
-    [workspaceId, userId],
-  );
+export async function removeMember(
+  workspaceId: string,
+  memberId: string,
+  userId: string,
+) {
+  const client = await pool.connect();
 
-  return (result.rowCount ?? 0) > 0;
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `DELETE FROM workspace_members
+      WHERE workspace_id = $1 AND user_id = $2`,
+      [workspaceId, memberId],
+    );
+
+    await client.query(
+      `UPDATE workspace_invitations
+       SET status = 'denied'
+       WHERE workspace_id = $1 AND invited_user_id = $2`,
+      [workspaceId, memberId],
+    );
+
+    const workspaceDetail = await client.query(
+      `SELECT workspace_name FROM workspace
+       WHERE workspace_id = $1`,
+      [workspaceId],
+    );
+
+    const workspaceName = workspaceDetail.rows[0]?.workspace_name;
+
+    if (!workspaceName) {
+      throw new ConflictError('Workspace Error');
+    }
+
+    const notification = await createNotification(
+      client,
+      memberId,
+      userId,
+      'workspace_invitation',
+      'Removal from Workspace',
+      `You have been removed from ${workspaceName}`,
+      'workspace',
+      workspaceId,
+    );
+
+    await client.query('COMMIT');
+    return notification;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }

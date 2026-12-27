@@ -132,7 +132,7 @@ export async function inviteUserToWorkspace(
   );
 
   if (!createdNotification) {
-    throw new ConflictError('Error in notification retrieval');
+    throw new ConflictError('Error in notification creation');
   }
 
   const notificationDetails = await getNotification(
@@ -166,10 +166,33 @@ export async function getUserWorkspaceInvites(
   }));
 }
 
-export async function denyWorkspaceInvite(invitationId: string) {
-  const isDenied = await denyWorkspaceInvite_repo(invitationId);
+export async function denyWorkspaceInvite(
+  invitationId: string,
+  userId: string,
+) {
+  const createdNotification = await denyWorkspaceInvite_repo(
+    invitationId,
+    userId,
+  );
 
-  return isDenied;
+  if (!createdNotification) {
+    throw new ConflictError('Error in notification creation');
+  }
+
+  const notificationDetails = await getNotification(
+    createdNotification?.notification_id,
+    createdNotification?.user_id,
+  );
+
+  if (!notificationDetails) {
+    throw new ConflictError('Error in notification retrieval');
+  }
+
+  const parsedNotification = parseNotification(notificationDetails);
+
+  sendNotification(parsedNotification.userId, parsedNotification);
+
+  return;
 }
 
 export async function acceptWorkspaceInvite(
@@ -177,13 +200,30 @@ export async function acceptWorkspaceInvite(
   workspaceId: string,
   userId: string,
 ) {
-  const isAccepted = await acceptWorkspaceInvite_repo(
+  const createdNotification = await acceptWorkspaceInvite_repo(
     invitationId,
     workspaceId,
     userId,
   );
 
-  return isAccepted;
+  if (!createdNotification) {
+    throw new ConflictError('Error in notification creation');
+  }
+
+  const notificationDetails = await getNotification(
+    createdNotification?.notification_id,
+    createdNotification?.user_id,
+  );
+
+  if (!notificationDetails) {
+    throw new ConflictError('Error in notification retrieval');
+  }
+
+  const parsedNotification = parseNotification(notificationDetails);
+
+  sendNotification(parsedNotification.userId, parsedNotification);
+
+  return;
 }
 
 export async function doesWorkspaceExist(workspaceId: string) {
@@ -219,8 +259,32 @@ export async function setRoleToModerator(workspaceId: string, userId: string) {
   return isUpdated;
 }
 
-export async function removeMember(workspaceId: string, userId: string) {
-  const isRemoved = await removeMember_repo(workspaceId, userId);
+export async function removeMember(
+  workspaceId: string,
+  memberId: string,
+  userId: string,
+) {
+  const createdNotification = await removeMember_repo(
+    workspaceId,
+    memberId,
+    userId,
+  );
 
-  return isRemoved;
+  if (!createdNotification) {
+    throw new ConflictError('Error in notification creation');
+  }
+
+  const notificationDetails = await getNotification(
+    createdNotification?.notification_id,
+    createdNotification?.user_id,
+  );
+
+  if (!notificationDetails) {
+    throw new ConflictError('Error in notification retrieval');
+  }
+
+  const parsedNotification = parseNotification(notificationDetails);
+
+  sendNotification(parsedNotification.userId, parsedNotification);
+  return;
 }

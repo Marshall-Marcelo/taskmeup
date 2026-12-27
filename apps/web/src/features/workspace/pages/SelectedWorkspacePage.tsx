@@ -39,7 +39,7 @@ type Props = {
 };
 
 const SelectedWorkspacePage = ({ workspaceId }: Props) => {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('notice');
   const { role } = useWorkspaceContext();
 
   const {
@@ -75,20 +75,20 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
         onValueChange={setActiveTab}
       >
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="notice">Notices</TabsTrigger>
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
           {role === 'owner' && (
             <TabsTrigger value="settings">Settings</TabsTrigger>
           )}
         </TabsList>
-        <TabsContent value="overview">
+        <TabsContent value="notice">
           <Card>
             <CardHeader>
-              <CardTitle>Overview</CardTitle>
-              <CardDescription>Overview</CardDescription>
+              <CardTitle>Notices</CardTitle>
+              <CardDescription>Notices</CardDescription>
             </CardHeader>
-            <CardContent>Overview</CardContent>
+            <CardContent>Notices</CardContent>
           </Card>
         </TabsContent>
         <TabsContent className="flex flex-col gap-2 items-start" value="tasks">

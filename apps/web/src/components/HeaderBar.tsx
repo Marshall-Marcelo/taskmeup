@@ -311,36 +311,44 @@ const NotificationDrawer = ({
         </DrawerHeader>
 
         <ScrollArea ref={scrollAreaRef} className="h-[calc(100dvh-90px)]">
-          <ItemGroup className="flex flex-col gap-2 p-4">
-            {notifications.map((notification) => (
-              <Item
-                className="relative"
-                key={notification.notificationId}
-                variant={'outline'}
-              >
-                <Button
-                  disabled={isDeletingNotification || isDeletingAllNotification}
-                  onClick={() =>
-                    handleDeleteNotification(notification.notificationId)
-                  }
-                  variant={'ghost'}
-                  className="absolute -top-2 -right-2"
+          {notifications.length > 0 ? (
+            <ItemGroup className="flex flex-col gap-2 p-4">
+              {notifications.map((notification) => (
+                <Item
+                  className="relative"
+                  key={notification.notificationId}
+                  variant={'outline'}
                 >
-                  <X color="red" size={4} />
-                </Button>
-                <ItemContent>
-                  <ItemTitle>{notification.title}</ItemTitle>
-                  <ItemDescription>{notification.content}</ItemDescription>
-                  <span className="self-end text-xs">
-                    {notificationTimeDateDisplay(notification.createdAt)}
-                  </span>
-                </ItemContent>
-              </Item>
-            ))}
-            <div ref={setObserverElement}>
-              {isFetchingNotifications && <Spinner />}
+                  <Button
+                    disabled={
+                      isDeletingNotification || isDeletingAllNotification
+                    }
+                    onClick={() =>
+                      handleDeleteNotification(notification.notificationId)
+                    }
+                    variant={'ghost'}
+                    className="absolute -top-2 -right-2"
+                  >
+                    <X color="red" size={4} />
+                  </Button>
+                  <ItemContent>
+                    <ItemTitle>{notification.title}</ItemTitle>
+                    <ItemDescription>{notification.content}</ItemDescription>
+                    <span className="self-end text-xs">
+                      {notificationTimeDateDisplay(notification.createdAt)}
+                    </span>
+                  </ItemContent>
+                </Item>
+              ))}
+              <div ref={setObserverElement}>
+                {isFetchingNotifications && <Spinner />}
+              </div>
+            </ItemGroup>
+          ) : (
+            <div className="p-4">
+              <span>No Notifications Found</span>
             </div>
-          </ItemGroup>
+          )}
         </ScrollArea>
       </DrawerContent>
     </Drawer>
