@@ -34,6 +34,11 @@ export interface MessageRequest {
   sender: UserDisplayDetails;
 }
 
+export interface GroupedMessages {
+  sender: UserDisplayDetails;
+  messages: Message[];
+}
+
 export type MessageCursor = string | null;
 
 export type ConversationResponse = PaginatedResponse<Message, MessageCursor>;

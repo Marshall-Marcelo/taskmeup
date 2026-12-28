@@ -32,13 +32,14 @@ export async function createUser(
     const createdUser = userCreation.rows[0];
 
     const workspaceCreation = await client.query(
-      `INSERT INTO workspace(workspace_id, created_by, workspace_name)
-       VALUES ($1, $2, $3)
+      `INSERT INTO workspace(workspace_id, created_by, workspace_name, is_primary)
+       VALUES ($1, $2, $3, $4)
        RETURNING workspace_id, workspace_name`,
       [
         workspaceId,
         createdUser.user_id,
         `${createdUser.first_name}'s Workspace`,
+        true,
       ],
     );
 

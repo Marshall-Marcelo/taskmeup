@@ -1,9 +1,16 @@
+import type { GroupedMessages } from '@taskmeup/shared';
+import { cn } from 'cn';
 import { SendHorizontal } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Button } from '@/components/ui/button';
-import { Message } from '@/components/ui/message';
+import {
+  Message,
+  MessageContent,
+  MessageGroup,
+  MessageHeader,
+} from '@/components/ui/message';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -55,6 +62,21 @@ const ConversationPage = ({ conversationId }: Props) => {
       .slice()
       .reverse()
       .flatMap((page) => page.data) ?? [];
+
+  const groupedMessages: GroupedMessages[] = [];
+
+  for (let i = 0; i < messages.length; i++) {
+    const lastGroup = groupedMessages.at(-1);
+
+    if (lastGroup?.sender.userId === messages[i].sender.userId) {
+      lastGroup?.messages.push(messages[i]);
+    } else {
+      groupedMessages.push({
+        sender: messages[i].sender,
+        messages: [messages[i]],
+      });
+    }
+  }
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -185,21 +207,39 @@ const ConversationPage = ({ conversationId }: Props) => {
             <div ref={setObserverElement}>
               {isFetchingMessages && <Spinner />}
             </div>
-            {messages.map((message) => (
-              <Message
-                key={message.messageId}
-                align={message.sender.userId === user?.userId ? 'end' : 'start'}
-              >
-                <Bubble
-                  variant={
-                    message.sender.userId === user?.userId
-                      ? 'default'
-                      : 'secondary'
-                  }
+            {groupedMessages.map((group, i) => (
+              <MessageGroup key={group.sender.userId + i}>
+                <MessageHeader
+                  className={cn(
+                    '',
+                    group.sender.userId === user?.userId
+                      ? 'justify-end'
+                      : 'justify-start',
+                  )}
                 >
-                  <BubbleContent>{message.messageContent}</BubbleContent>
-                </Bubble>
-              </Message>
+                  {group.sender.firstName}
+                </MessageHeader>
+                {group.messages.map((message) => (
+                  <Message
+                    key={message.messageId}
+                    align={
+                      message.sender.userId === user?.userId ? 'end' : 'start'
+                    }
+                  >
+                    <MessageContent>
+                      <Bubble
+                        variant={
+                          message.sender.userId === user?.userId
+                            ? 'default'
+                            : 'secondary'
+                        }
+                      >
+                        <BubbleContent>{message.messageContent}</BubbleContent>
+                      </Bubble>
+                    </MessageContent>
+                  </Message>
+                ))}
+              </MessageGroup>
             ))}
           </div>
           <div ref={bottomRef} />
