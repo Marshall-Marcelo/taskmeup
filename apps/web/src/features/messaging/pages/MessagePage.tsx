@@ -32,9 +32,6 @@ const MessagePage = () => {
     isPending: isFetchingGroupConversations,
   } = useGetGroupConversations(activeTab);
 
-  console.log(directConversations, 'direct');
-  console.log(groupConversations, 'group');
-
   return (
     <div className="flex flex-col gap-4">
       <Link className="ml-auto" to="/messages/new">
@@ -50,6 +47,7 @@ const MessagePage = () => {
         <TabsList>
           <TabsTrigger value={'direct'}>Direct</TabsTrigger>
           <TabsTrigger value={'group'}>Group</TabsTrigger>
+          <TabsTrigger value={'declined'}>Declined</TabsTrigger>
         </TabsList>
         <TabsContent value={'direct'}>
           <Card className="w-full">
@@ -102,6 +100,39 @@ const MessagePage = () => {
                     <Item variant={'outline'}>
                       <ItemContent>
                         <ItemTitle>{convo.workspaceName}</ItemTitle>
+                        <ItemDescription>
+                          {convo.updatedAt
+                            ? notificationTimeDateDisplay(convo.updatedAt)
+                            : 'New'}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                  </Link>
+                ))}
+              </ItemGroup>
+            )}
+          </Card>
+        </TabsContent>
+        <TabsContent value={'declined'}>
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle>Declined Messages</CardTitle>
+            </CardHeader>
+            {isFetchingDirectConversations ? (
+              <Spinner />
+            ) : (
+              <ItemGroup className="p-4">
+                {directConversations.map((convo) => (
+                  <Link
+                    key={convo.conversationId}
+                    to="/messages/convo/$conversationId"
+                    params={{ conversationId: convo.conversationId }}
+                  >
+                    <Item variant={'outline'}>
+                      <ItemContent>
+                        <ItemTitle>
+                          {convo.recipient.firstName} {convo.recipient.lastName}
+                        </ItemTitle>
                         <ItemDescription>
                           {convo.updatedAt
                             ? notificationTimeDateDisplay(convo.updatedAt)

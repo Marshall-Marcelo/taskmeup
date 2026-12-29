@@ -269,8 +269,17 @@ const ConversationPage = ({ conversationId }: Props) => {
           </Button>
         </div>
       ) : conversation?.status === 'denied' ? (
-        <div className="text-center text-sm text-muted-foreground">
-          Message request declined.
+        <div className="flex flex-col gap-1 items-center">
+          <span className="text-center text-sm text-muted-foreground">
+            Message request declined.
+          </span>
+          <Button
+            onClick={handleAccept}
+            disabled={isAcceptingRequest}
+            className={'w-fit px-6'}
+          >
+            Accept
+          </Button>
         </div>
       ) : (
         <div className="relative">

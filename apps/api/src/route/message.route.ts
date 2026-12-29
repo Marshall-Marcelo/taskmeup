@@ -41,7 +41,7 @@ router.get(
   getDirectConversationIdController,
 );
 router.get(
-  '/direct-conversations',
+  '/direct-conversations/:messageType',
   verifyAccessToken,
   getUserConversationsDirectController,
 );

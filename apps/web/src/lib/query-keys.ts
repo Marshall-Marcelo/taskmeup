@@ -10,24 +10,14 @@ export const queryKeys = {
 
     requests: () => [...queryKeys.user.all(), 'message-requests'] as const,
 
-    directConversations: () =>
-      [...queryKeys.user.all(), 'direct-conversations'] as const,
+    directConversations: (messageType: string) =>
+      [...queryKeys.user.all(), 'direct-conversations', messageType] as const,
 
     groupConversations: () =>
       [...queryKeys.user.all(), 'group-conversations'] as const,
 
     tasks: () => [...queryKeys.user.all(), 'tasks'] as const,
   },
-
-  // user: {
-  //   current: () => ['currentUser'] as const,
-  //   invites: () => ['user-invites'] as const,
-  //   role: (workspaceId: string) => ['role', workspaceId] as const,
-  //   notifications: () => ['notifications-list'] as const,
-  //   requests: () => ['message-requests'] as const,
-  //   directConversations: () => ['direct-conversations'] as const,
-  //   tasks: () => ['task-list'] as const,
-  // },
 
   workspace: {
     all: () => ['workspace'] as const,

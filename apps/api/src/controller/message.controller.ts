@@ -216,8 +216,6 @@ export async function sendMessageController(
     const { conversationId } = req.params;
     const { messageContent } = req.body;
 
-    console.log(status);
-
     if (!senderId) {
       throw new UnauthorizedError('Unauthorized');
     }
@@ -306,12 +304,22 @@ export async function getUserConversationsDirectController(
 ) {
   try {
     const userId = req.userId;
+    const { messageType } = req.params;
+
+    if (typeof messageType !== 'string') {
+      throw new BadRequestError('Bad data');
+    }
 
     if (!userId) {
       throw new UnauthorizedError('Unauthorized');
     }
 
-    const userDirectConversations = await getUserConversationsDirect(userId);
+    console.log(messageType);
+
+    const userDirectConversations = await getUserConversationsDirect(
+      userId,
+      messageType,
+    );
 
     res.status(200).json(userDirectConversations);
   } catch (error) {

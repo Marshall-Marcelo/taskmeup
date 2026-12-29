@@ -128,9 +128,11 @@ class MessageService extends ApiService {
     return data;
   }
 
-  async getUserConversationsDirect(): Promise<ConversationListDirect[]> {
+  async getUserConversationsDirect(
+    messageType: string,
+  ): Promise<ConversationListDirect[]> {
     const data: ConversationListDirect[] = await this.handleFetch(
-      `/message/direct-conversations`,
+      `/message/direct-conversations/${messageType}`,
       {
         method: 'GET',
       },

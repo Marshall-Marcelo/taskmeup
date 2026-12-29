@@ -65,9 +65,9 @@ export function useGetMessageRequests() {
 
 export function useGetDirectConversations(activeTab: string) {
   return useQuery({
-    queryKey: queryKeys.user.directConversations(),
-    queryFn: () => messageService.getUserConversationsDirect(),
-    enabled: activeTab === 'direct',
+    queryKey: queryKeys.user.directConversations(activeTab),
+    queryFn: () => messageService.getUserConversationsDirect(activeTab),
+    enabled: activeTab === 'direct' || activeTab === 'declined',
   });
 }
 

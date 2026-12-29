@@ -378,7 +378,16 @@ export async function getUserConversationsGroup(
 
 export async function getUserConversationsDirect(
   userId: string,
+  messageType: string,
 ): Promise<ConversationListDirect[]> {
+  const condtion =
+    messageType === 'direct'
+      ? `(
+          (mr.status = 'pending' AND sender_id = $1)
+          OR
+          (mr.status = 'accepted')
+        )`
+      : `(mr.status = 'denied' AND recipient_id = $1)`;
   const result = await pool.query<ConversationListDirect>(
     `SELECT
      c.conversation_id AS "conversationId",
@@ -399,13 +408,8 @@ export async function getUserConversationsDirect(
         ON other_cm.user_id = u.user_id
      WHERE 
         c.conversation_type = 'direct'  
-        AND ( 
-          (mr.status = 'pending' AND sender_id = $1)
-          OR
-          (mr.status = 'accepted')
-        )
-        ORDER BY c.updated_at DESC
-    `,
+        AND ${condtion}
+        ORDER BY c.updated_at DESC`,
     [userId],
   );
 

@@ -176,8 +176,14 @@ export async function declineMessageRequest(conversationId: string) {
   return isDeclined;
 }
 
-export async function getUserConversationsDirect(userId: string) {
-  const userDirectConversations = await getUserConversationsDirect_repo(userId);
+export async function getUserConversationsDirect(
+  userId: string,
+  messageType: string,
+) {
+  const userDirectConversations = await getUserConversationsDirect_repo(
+    userId,
+    messageType,
+  );
 
   return userDirectConversations;
 }
