@@ -19,16 +19,24 @@ import {
 } from '@/features/messaging/hooks/useMessage';
 import { notificationTimeDateDisplay } from '@/lib/date';
 
+const NoConversations = () => (
+  <p role="status" className="p-4 text-center text-sm text-muted-foreground">
+    No Conversation Found
+  </p>
+);
+
 const MessagePage = () => {
   const [activeTab, setActiveTab] = useState('direct');
 
   const {
     data: directConversations = [],
+    isSuccess: directLoaded,
     isPending: isFetchingDirectConversations,
   } = useGetDirectConversations(activeTab);
 
   const {
     data: groupConversations = [],
+    isSuccess: groupLoaded,
     isPending: isFetchingGroupConversations,
   } = useGetGroupConversations(activeTab);
 
@@ -56,6 +64,8 @@ const MessagePage = () => {
             </CardHeader>
             {isFetchingDirectConversations ? (
               <Spinner />
+            ) : directLoaded && directConversations.length === 0 ? (
+              <NoConversations />
             ) : (
               <ItemGroup className="p-4">
                 {directConversations.map((convo) => (
@@ -89,6 +99,8 @@ const MessagePage = () => {
             </CardHeader>
             {isFetchingGroupConversations ? (
               <Spinner />
+            ) : groupLoaded && groupConversations.length === 0 ? (
+              <NoConversations />
             ) : (
               <ItemGroup className="p-4">
                 {groupConversations.map((convo) => (
@@ -120,6 +132,8 @@ const MessagePage = () => {
             </CardHeader>
             {isFetchingDirectConversations ? (
               <Spinner />
+            ) : directLoaded && directConversations.length === 0 ? (
+              <NoConversations />
             ) : (
               <ItemGroup className="p-4">
                 {directConversations.map((convo) => (

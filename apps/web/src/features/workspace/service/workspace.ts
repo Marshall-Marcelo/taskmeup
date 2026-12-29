@@ -2,6 +2,7 @@ import type {
   AcceptWorkspaceInvite,
   MessageResponse,
   NewWorkspaceResponse,
+  PendingMember,
   Workspace,
   WorkspaceInvite,
   WorkspaceList,
@@ -64,6 +65,25 @@ class WorkspaceService extends ApiService {
     );
 
     return data;
+  }
+
+  async getWorkspacePendingInvites(
+    workspaceId: string,
+  ): Promise<PendingMember[]> {
+    return this.handleFetch<PendingMember[]>(
+      `/workspace/${workspaceId}/pending-invites`,
+      { method: 'GET' },
+    );
+  }
+
+  async cancelWorkspaceInvite(
+    workspaceId: string,
+    invitationId: string,
+  ): Promise<MessageResponse> {
+    return this.handleFetch<MessageResponse>(
+      `/workspace/${workspaceId}/pending-invites/${invitationId}`,
+      { method: 'DELETE' },
+    );
   }
 
   async inviteUser(

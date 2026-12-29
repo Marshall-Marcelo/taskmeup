@@ -1,6 +1,7 @@
 import { pool } from '../configs/db.js';
 import type {
   NewWorkspace,
+  PendingMember_DB,
   Workspace_DB,
   WorkspaceInvite_DB,
   WorkspaceList_DB,
@@ -11,7 +12,6 @@ import { createNotification } from './notification.repository.js';
 import { getDisplayUserDetails } from './auth.repository.js';
 import { v7 } from 'uuid';
 
-// Add query related message group creation here
 export async function createWorkspace(
   newWorkspace: NewWorkspace,
 ): Promise<WorkspaceList_DB> {
@@ -150,6 +150,50 @@ export async function getWorkspaceMembers(
   return result.rows;
 }
 
+export async function getWorkspacePendingInvites(
+  workspaceId: string,
+): Promise<PendingMember_DB[]> {
+  const result = await pool.query<PendingMember_DB>(
+    `SELECT
+       wi.invitation_id,
+       u.user_id,
+       u.first_name,
+       u.last_name,
+       u.email,
+       wi.created_at
+     FROM users u
+     INNER JOIN workspace_invitations wi
+        ON wi.invited_user_id = u.user_id
+     WHERE wi.workspace_id = $1 AND wi.status = 'pending'
+     ORDER BY wi.created_at DESC`,
+    [workspaceId],
+  );
+
+  return result.rows;
+}
+
+export async function cancelWorkspaceInvite(
+  workspaceId: string,
+  invitationId: string,
+) {
+  const result = await pool.query<{ invited_user_id: string }>(
+    `WITH cancelled AS (
+       DELETE FROM workspace_invitations
+       WHERE workspace_id = $1 AND invitation_id = $2 AND status = 'pending'
+       RETURNING invitation_id, invited_user_id
+     ), removed_notifications AS (
+       DELETE FROM notifications n USING cancelled c
+       WHERE n.related_entity_type = 'workspace_invitation'
+         AND n.related_entity_id = c.invitation_id
+         AND n.user_id = c.invited_user_id
+     )
+     SELECT invited_user_id FROM cancelled`,
+    [workspaceId, invitationId],
+  );
+
+  return result.rows[0]?.invited_user_id;
+}
+
 export async function inviteUser(
   userEmailOrIdInput: string,
   workspaceId: string,
@@ -267,18 +311,15 @@ export async function denyWorkspaceInvite(
   try {
     await client.query('BEGIN');
 
-    await client.query(
-      `UPDATE workspace_invitations
-      SET status = 'denied'
-      WHERE invitation_id = $1`,
-      [invitationId],
-    );
-
     const actorFetch = await client.query(
-      `SELECT invited_by FROM workspace_invitations
-       WHERE invitation_id = $1`,
-      [invitationId],
+      `UPDATE workspace_invitations SET status = 'denied'
+       WHERE invitation_id = $1 AND invited_user_id = $2 AND status = 'pending'
+       RETURNING invited_by`,
+      [invitationId, userId],
     );
+    if (!actorFetch.rowCount) {
+      throw new ConflictError('Invitation is no longer pending');
+    }
 
     const actorId = actorFetch.rows[0]?.invited_by;
 
@@ -316,13 +357,16 @@ export async function acceptWorkspaceInvite(
   try {
     await client.query('BEGIN');
 
-    await client.query(
-      `UPDATE workspace_invitations
-      set status = 'accepted'
-      WHERE invitation_id = $1
-      `,
-      [invitationId],
+    const actorFetch = await client.query(
+      `UPDATE workspace_invitations SET status = 'accepted'
+       WHERE invitation_id = $1 AND workspace_id = $2
+         AND invited_user_id = $3 AND status = 'pending'
+       RETURNING invited_by`,
+      [invitationId, workspaceId, userId],
     );
+    if (!actorFetch.rowCount) {
+      throw new ConflictError('Invitation is no longer pending');
+    }
 
     await client.query(
       `INSERT INTO workspace_members(workspace_id, user_id)
@@ -342,12 +386,6 @@ export async function acceptWorkspaceInvite(
       `INSERT INTO conversation_members(conversation_id, user_id, joined_at)
        VALUES ($1, $2, NOW())`,
       [conversationId, userId],
-    );
-
-    const actorFetch = await client.query(
-      `SELECT invited_by FROM workspace_invitations
-       WHERE invitation_id = $1`,
-      [invitationId],
     );
 
     const actorId = actorFetch.rows[0]?.invited_by;

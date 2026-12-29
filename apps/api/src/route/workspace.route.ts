@@ -5,6 +5,8 @@ import {
   getWorkspaceDetailsController,
   getWorkspacesController,
   getWorkspaceMembersController,
+  getWorkspacePendingInvitesController,
+  cancelWorkspaceInviteController,
   inviteUserToWorkspaceController,
   getUserWorkspaceInvitesController,
   denyWorkspaceInviteController,
@@ -44,6 +46,20 @@ router.get(
   verifyAccessToken,
   validateWorkspaceId('params'),
   getWorkspaceMembersController,
+);
+router.get(
+  '/:workspaceId/pending-invites',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner', 'moderator']),
+  getWorkspacePendingInvitesController,
+);
+router.delete(
+  '/:workspaceId/pending-invites/:invitationId',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner', 'moderator']),
+  cancelWorkspaceInviteController,
 );
 
 router.post(

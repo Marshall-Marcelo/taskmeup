@@ -27,6 +27,7 @@ import { useGetWorkspaceTasks } from '@/features/task/hooks/useTask';
 import InviteMemberDialog from '@/features/workspace/components/InviteMemberDialog';
 import MemberDisplay from '@/features/workspace/components/MemberDisplay';
 import NewTaskDialog from '@/features/workspace/components/NewTaskDialog';
+import PendingInvites from '@/features/workspace/components/PendingInvites';
 import {
   useDeleteWorkspace,
   useGetWorkspaceDetails,
@@ -59,6 +60,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
 
   if (isError) return <div>Forbidden</div>;
   if (isFetchingWorkspaceDetails || isFetching) return <Spinner />;
+
+  const canInvite =
+    (role === 'moderator' || role === 'owner') && !workspace.isPrimary;
 
   return (
     <div className="flex flex-col gap-4">
@@ -234,13 +238,12 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="members">
+        <TabsContent value="members" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex flex-row items-center justify-between">
                 <span>Members</span>
-                {(role === 'moderator' || role === 'owner') &&
-                  !workspace.isPrimary && <InviteMemberDialog />}
+                {canInvite && <InviteMemberDialog />}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -255,6 +258,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
               </ItemGroup>
             </CardContent>
           </Card>
+          {activeTab === 'members' && canInvite && (
+            <PendingInvites workspaceId={workspaceId} role={role} />
+          )}
         </TabsContent>
         <TabsContent value="settings">
           <Card>

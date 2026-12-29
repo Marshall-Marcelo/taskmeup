@@ -11,7 +11,10 @@ export function useNotificationSocket() {
   useEffect(() => {
     function handleNotification(notification: Notification) {
       toast.success(notification.content);
+      refreshInvitesAndNotifications();
+    }
 
+    function refreshInvitesAndNotifications() {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.invites() });
       queryClient.invalidateQueries({
         queryKey: queryKeys.user.notifications(),
@@ -19,9 +22,11 @@ export function useNotificationSocket() {
     }
 
     socket.on('notification:new', handleNotification);
+    socket.on('workspace:invite-cancelled', refreshInvitesAndNotifications);
 
     return () => {
       socket.off('notification:new', handleNotification);
+      socket.off('workspace:invite-cancelled', refreshInvitesAndNotifications);
     };
   }, [queryClient]);
 }

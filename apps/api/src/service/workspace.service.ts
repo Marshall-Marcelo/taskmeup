@@ -6,6 +6,8 @@ import {
   getWorkspaceDetails as getWorkspaceDetails_repo,
   getWorkspaces as getWorkspaces_repo,
   getWorkspaceMembers as getWorkspaceMembers_repo,
+  getWorkspacePendingInvites as getWorkspacePendingInvites_repo,
+  cancelWorkspaceInvite as cancelWorkspaceInvite_repo,
   inviteUser,
   getUserWorkspaceInvites as getUserWorkspaceInvites_repo,
   acceptWorkspaceInvite as acceptWorkspaceInvite_repo,
@@ -29,9 +31,12 @@ import type {
   WorkspaceMembers,
   WorkspaceInvite,
 } from '@taskmeup/shared';
-import { parseNotification } from '../utils/parse.js';
+import { parseNotification, parsePendingMembers } from '../utils/parse.js';
 import { getNotification } from '../repository/notification.repository.js';
-import { sendNotification } from '../socket/handlers/notification.handler.js';
+import {
+  notifyInviteCancellation,
+  sendNotification,
+} from '../socket/handlers/notification.handler.js';
 
 export async function createNewWorkspace(
   workspaceName: string,
@@ -116,6 +121,23 @@ export async function getWorkspaceMembers(workspaceId: string) {
   );
 
   return parsedWorkspaceMembers;
+}
+
+export async function getWorkspacePendingInvites(workspaceId: string) {
+  const pendingInvites = await getWorkspacePendingInvites_repo(workspaceId);
+
+  return parsePendingMembers(pendingInvites);
+}
+
+export async function cancelWorkspaceInvite(
+  workspaceId: string,
+  invitationId: string,
+) {
+  const userId = await cancelWorkspaceInvite_repo(workspaceId, invitationId);
+  if (!userId) {
+    throw new NotFoundError('Pending invitation not found');
+  }
+  notifyInviteCancellation(userId);
 }
 
 export async function inviteUserToWorkspace(

@@ -4,6 +4,8 @@ import {
   getWorkspaceDetails,
   getWorkspaces,
   getWorkspaceMembers,
+  getWorkspacePendingInvites,
+  cancelWorkspaceInvite,
   inviteUserToWorkspace,
   getUserWorkspaceInvites,
   denyWorkspaceInvite,
@@ -20,7 +22,7 @@ import {
   BadRequestError,
   ForbiddenError,
 } from '@taskmeup/shared';
-import { v7 } from 'uuid';
+import { v7, validate } from 'uuid';
 
 export async function createNewWorkspaceController(
   req: Request,
@@ -101,6 +103,48 @@ export async function getWorkspaceMembersController(
     const workspaceMembers = await getWorkspaceMembers(workspaceId);
 
     res.status(200).json(workspaceMembers);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getWorkspacePendingInvitesController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+
+    if (!workspaceId || Array.isArray(workspaceId)) {
+      throw new BadRequestError('Malformed data');
+    }
+
+    const pendingInvites = await getWorkspacePendingInvites(workspaceId);
+
+    res.status(200).json(pendingInvites);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cancelWorkspaceInviteController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId, invitationId } = req.params;
+    if (
+      typeof workspaceId !== 'string' ||
+      typeof invitationId !== 'string' ||
+      !validate(invitationId)
+    ) {
+      throw new BadRequestError('Invalid invitation');
+    }
+
+    await cancelWorkspaceInvite(workspaceId, invitationId);
+    res.status(200).json({ message: 'Invitation cancelled' });
   } catch (error) {
     next(error);
   }

@@ -41,6 +41,24 @@ export interface WorkspaceMembers_DB {
   role: WorkspaceRoles;
 }
 
+export interface PendingMember_DB {
+  invitation_id: string;
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  created_at: string;
+}
+
+export interface PendingMember {
+  invitationId: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  createdAt: string;
+}
+
 export interface WorkspaceList {
   workspaceId: string;
   workspaceName: string;

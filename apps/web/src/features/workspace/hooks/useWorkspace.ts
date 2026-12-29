@@ -39,6 +39,29 @@ export function useGetWorkspaceMembers(
   });
 }
 
+export function useGetWorkspacePendingInvites(
+  workspaceId: string,
+  role: string,
+) {
+  return useQuery({
+    queryKey: queryKeys.workspace.invites(workspaceId),
+    queryFn: () => workspaceService.getWorkspacePendingInvites(workspaceId),
+    enabled: role === 'owner' || role === 'moderator',
+  });
+}
+
+export function useCancelWorkspaceInvite(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (invitationId: string) =>
+      workspaceService.cancelWorkspaceInvite(workspaceId, invitationId),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspace.invites(workspaceId),
+      }),
+  });
+}
+
 export function useInviteUser(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({

@@ -5,6 +5,8 @@ import type {
   Message_DB,
   MessageRequest,
   MessageRequest_DB,
+  PendingMember,
+  PendingMember_DB,
   UserTask,
   UserTask_DB,
   Task,
@@ -52,6 +54,19 @@ export function parseMessageRequest(
     status: rawMessageRequest.status,
     sender: rawMessageRequest.sender,
   };
+}
+
+export function parsePendingMembers(
+  rawMembers: PendingMember_DB[],
+): PendingMember[] {
+  return rawMembers.map((member) => ({
+    invitationId: member.invitation_id,
+    userId: member.user_id,
+    firstName: member.first_name,
+    lastName: member.last_name,
+    email: member.email,
+    createdAt: member.created_at,
+  }));
 }
 
 export function parseMultipleTask(rawTasks: Task_DB[]): Task[] {
