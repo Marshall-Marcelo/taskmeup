@@ -3,6 +3,7 @@ import {
   type ConversationResponse,
   type ConversationType,
   type DirectConversation,
+  type GroupConversation,
   type MessageRequestStatus,
 } from '@taskmeup/shared';
 import {
@@ -20,6 +21,8 @@ import {
   acceptMessageRequest as acceptMessageRequest_repo,
   declineMessageRequest as declineMessageRequest_repo,
   getUserConversationsDirect as getUserConversationsDirect_repo,
+  getUserConversationsGroup as getUserConversationsGroup_repo,
+  getConversationGroupName,
 } from '../repository/message.repository.js';
 import { parseMessage, parseMessageRequest } from '../utils/parse.js';
 import { sendMessage as sendMessage_socket } from '../socket/handlers/message.handler.js';
@@ -125,7 +128,15 @@ export async function getConversationDetails(
   status: MessageRequestStatus | null,
 ) {
   if (conversationType === 'group') {
-    console.log('To do');
+    const workspaceName = await getConversationGroupName(conversationId);
+    const groupConversationDetails: GroupConversation = {
+      conversationId: conversationId,
+      conversationType: 'group',
+      status: status,
+      workspaceName: workspaceName,
+    };
+
+    return groupConversationDetails;
   }
 
   const partialConversationDetails = await getConversationDetailsDirect(
@@ -169,4 +180,10 @@ export async function getUserConversationsDirect(userId: string) {
   const userDirectConversations = await getUserConversationsDirect_repo(userId);
 
   return userDirectConversations;
+}
+
+export async function getUserConversationsGroup(userId: string) {
+  const userGroupConversations = await getUserConversationsGroup_repo(userId);
+
+  return userGroupConversations;
 }

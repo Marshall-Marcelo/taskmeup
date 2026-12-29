@@ -71,6 +71,14 @@ export function useGetDirectConversations(activeTab: string) {
   });
 }
 
+export function useGetGroupConversations(activeTab: string) {
+  return useQuery({
+    queryKey: queryKeys.user.groupConversations(),
+    queryFn: () => messageService.getUserConversationsGroup(),
+    enabled: activeTab === 'group',
+  });
+}
+
 export function useAcceptMessageRequest() {
   const queryClient = useQueryClient();
   return useMutation({

@@ -14,6 +14,7 @@ import {
   acceptMessageRequestController,
   declineMessageRequestController,
   getUserConversationsDirectController,
+  getUserConversationsGroupController,
 } from '../controller/message.controller.js';
 
 import {
@@ -43,6 +44,11 @@ router.get(
   '/direct-conversations',
   verifyAccessToken,
   getUserConversationsDirectController,
+);
+router.get(
+  '/group-conversations',
+  verifyAccessToken,
+  getUserConversationsGroupController,
 );
 
 // Specific

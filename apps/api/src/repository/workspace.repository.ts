@@ -9,6 +9,7 @@ import type {
 import { NotFoundError, ConflictError } from '@taskmeup/shared';
 import { createNotification } from './notification.repository.js';
 import { getDisplayUserDetails } from './auth.repository.js';
+import { v7 } from 'uuid';
 
 // Add query related message group creation here
 export async function createWorkspace(
@@ -36,6 +37,34 @@ export async function createWorkspace(
       `INSERT INTO workspace_members(workspace_id, user_id, role)
        VALUES ($1, $2, $3)`,
       [createdWorkspace.workspace_id, newWorkspace.createdBy, 'owner'],
+    );
+
+    const conversationId = v7();
+
+    await client.query(
+      `INSERT INTO conversations(conversation_id, conversation_type, workspace_id, conversation_name, created_by)
+       VALUES($1, $2, $3, $4, $5)`,
+      [
+        conversationId,
+        'group',
+        newWorkspace.workspaceId,
+        newWorkspace.workspaceName,
+        newWorkspace.createdBy,
+      ],
+    );
+
+    await client.query(
+      `INSERT INTO conversation_members(conversation_id, user_id, joined_at)
+       VALUES($1, $2, NOW())`,
+      [conversationId, newWorkspace.createdBy],
+    );
+
+    const requestId = v7();
+
+    await client.query(
+      `INSERT INTO message_requests(request_id, status, conversation_id)
+       VALUES($1, $2, $3)`,
+      [requestId, 'accepted', conversationId],
     );
 
     await client.query('COMMIT');
@@ -301,6 +330,20 @@ export async function acceptWorkspaceInvite(
       [workspaceId, userId],
     );
 
+    const groupConversationFetch = await client.query(
+      `SELECT conversation_id FROM conversations
+       WHERE workspace_id = $1`,
+      [workspaceId],
+    );
+
+    const conversationId = groupConversationFetch.rows[0]?.conversation_id;
+
+    await client.query(
+      `INSERT INTO conversation_members(conversation_id, user_id, joined_at)
+       VALUES ($1, $2, NOW())`,
+      [conversationId, userId],
+    );
+
     const actorFetch = await client.query(
       `SELECT invited_by FROM workspace_invitations
        WHERE invitation_id = $1`,
@@ -409,6 +452,20 @@ export async function removeMember(
        SET status = 'denied'
        WHERE workspace_id = $1 AND invited_user_id = $2`,
       [workspaceId, memberId],
+    );
+
+    const groupConversationFetch = await client.query(
+      `SELECT conversation_id FROM conversations
+       WHERE workspace_id = $1`,
+      [workspaceId],
+    );
+
+    const conversationId = groupConversationFetch.rows[0]?.conversation_id;
+
+    await client.query(
+      `DELETE FROM conversation_members
+       WHERE conversation_id = $1 AND user_id = $2`,
+      [conversationId, memberId],
     );
 
     const workspaceDetail = await client.query(

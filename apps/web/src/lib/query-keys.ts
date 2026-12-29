@@ -13,6 +13,9 @@ export const queryKeys = {
     directConversations: () =>
       [...queryKeys.user.all(), 'direct-conversations'] as const,
 
+    groupConversations: () =>
+      [...queryKeys.user.all(), 'group-conversations'] as const,
+
     tasks: () => [...queryKeys.user.all(), 'tasks'] as const,
   },
 

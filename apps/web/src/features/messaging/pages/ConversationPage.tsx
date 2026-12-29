@@ -199,7 +199,9 @@ const ConversationPage = ({ conversationId }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       <span className="font-semibold">
-        {conversation?.recipient.firstName} {conversation?.recipient.lastName}
+        {conversation?.conversationType === 'direct'
+          ? `${conversation.recipient.firstName} ${conversation.recipient.lastName}`
+          : conversation?.workspaceName}
       </span>
       <div ref={scrollAreaRef}>
         <ScrollArea className="h-[calc(100dvh-275px)] pr-4">

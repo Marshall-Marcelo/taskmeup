@@ -1,7 +1,10 @@
 import type {
+  ConversationDetails,
   ConversationListDirect,
+  ConversationListGroup,
   ConversationResponse,
-  DirectConversation,
+  // DirectConversation,
+  // GroupConversation,
   Message,
   MessageRequest,
   MessageResponse,
@@ -91,8 +94,8 @@ class MessageService extends ApiService {
 
   async getConversationDetails(
     conversationId: string,
-  ): Promise<DirectConversation> {
-    const data: DirectConversation = await this.handleFetch(
+  ): Promise<ConversationDetails> {
+    const data: ConversationDetails = await this.handleFetch(
       `/message/${conversationId}/detail`,
       {
         method: 'GET',
@@ -128,6 +131,17 @@ class MessageService extends ApiService {
   async getUserConversationsDirect(): Promise<ConversationListDirect[]> {
     const data: ConversationListDirect[] = await this.handleFetch(
       `/message/direct-conversations`,
+      {
+        method: 'GET',
+      },
+    );
+
+    return data;
+  }
+
+  async getUserConversationsGroup(): Promise<ConversationListGroup[]> {
+    const data: ConversationListGroup[] = await this.handleFetch(
+      `/message/group-conversations`,
       {
         method: 'GET',
       },

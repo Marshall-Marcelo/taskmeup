@@ -13,7 +13,10 @@ import {
 } from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useGetDirectConversations } from '@/features/messaging/hooks/useMessage';
+import {
+  useGetDirectConversations,
+  useGetGroupConversations,
+} from '@/features/messaging/hooks/useMessage';
 import { notificationTimeDateDisplay } from '@/lib/date';
 
 const MessagePage = () => {
@@ -24,7 +27,13 @@ const MessagePage = () => {
     isPending: isFetchingDirectConversations,
   } = useGetDirectConversations(activeTab);
 
-  console.log(directConversations);
+  const {
+    data: groupConversations = [],
+    isPending: isFetchingGroupConversations,
+  } = useGetGroupConversations(activeTab);
+
+  console.log(directConversations, 'direct');
+  console.log(groupConversations, 'group');
 
   return (
     <div className="flex flex-col gap-4">
@@ -65,7 +74,7 @@ const MessagePage = () => {
                         <ItemDescription>
                           {convo.updatedAt
                             ? notificationTimeDateDisplay(convo.updatedAt)
-                            : ''}
+                            : 'New'}
                         </ItemDescription>
                       </ItemContent>
                     </Item>
@@ -80,6 +89,30 @@ const MessagePage = () => {
             <CardHeader>
               <CardTitle>Group Messages</CardTitle>
             </CardHeader>
+            {isFetchingGroupConversations ? (
+              <Spinner />
+            ) : (
+              <ItemGroup className="p-4">
+                {groupConversations.map((convo) => (
+                  <Link
+                    key={convo.conversationId}
+                    to="/messages/convo/$conversationId"
+                    params={{ conversationId: convo.conversationId }}
+                  >
+                    <Item variant={'outline'}>
+                      <ItemContent>
+                        <ItemTitle>{convo.workspaceName}</ItemTitle>
+                        <ItemDescription>
+                          {convo.updatedAt
+                            ? notificationTimeDateDisplay(convo.updatedAt)
+                            : 'New'}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                  </Link>
+                ))}
+              </ItemGroup>
+            )}
           </Card>
         </TabsContent>
       </Tabs>

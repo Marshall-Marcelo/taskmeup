@@ -6,6 +6,7 @@ import {
   type DirectConversationPartial,
   type MessageRequest_DB,
   type ConversationListDirect,
+  type ConversationListGroup,
 } from '@taskmeup/shared';
 
 export async function getUsersForSearch(
@@ -260,14 +261,15 @@ export async function getConversationDetailsDirect(
   };
 }
 
-export async function getConversationDetailsGroup(conversationId: string) {
+export async function getConversationGroupName(conversationId: string) {
   const result = await pool.query(
-    `SELECT * FROM conversations
+    `SELECT conversation_name as "workspaceName" 
+     FROM conversations
      WHERE conversation_id = $1`,
     [conversationId],
   );
 
-  return result.rows[0];
+  return result.rows[0].workspaceName;
 }
 
 export async function getMessageRequestStatus(conversationId: string) {
@@ -357,7 +359,22 @@ export async function getUserMessageRequests(
   return result.rows;
 }
 
-export async function getUserConversationsGroup(userId: string) {}
+export async function getUserConversationsGroup(
+  userId: string,
+): Promise<ConversationListGroup[]> {
+  const result = await pool.query<ConversationListGroup>(
+    `SELECT
+     c.conversation_id as "conversationId",
+     c.conversation_name as "workspaceName",
+     c.updated_at as "updatedAt"
+     FROM conversations c
+     INNER JOIN conversation_members cm
+        ON cm.conversation_id = c.conversation_id AND cm.user_id = $1
+     WHERE c.conversation_type = 'group'`,
+    [userId],
+  );
+  return result.rows;
+}
 
 export async function getUserConversationsDirect(
   userId: string,

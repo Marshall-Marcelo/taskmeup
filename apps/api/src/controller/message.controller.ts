@@ -12,6 +12,7 @@ import {
   acceptMessageRequest,
   declineMessageRequest,
   getUserConversationsDirect,
+  getUserConversationsGroup,
 } from '../service/message.service.js';
 import { BadRequestError, UnauthorizedError } from '@taskmeup/shared';
 
@@ -313,6 +314,26 @@ export async function getUserConversationsDirectController(
     const userDirectConversations = await getUserConversationsDirect(userId);
 
     res.status(200).json(userDirectConversations);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getUserConversationsGroupController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    const userGroupConversations = await getUserConversationsGroup(userId);
+
+    res.status(200).json(userGroupConversations);
   } catch (error) {
     next(error);
   }
