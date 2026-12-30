@@ -3,6 +3,7 @@ import type { Notification } from '@taskmeup/shared';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
+import { addNotificationToCache } from '@/features/user';
 import { queryKeys } from '@/lib/query-keys';
 import { socket } from '@/lib/socket';
 
@@ -11,7 +12,7 @@ export function useNotificationSocket() {
   useEffect(() => {
     function handleNotification(notification: Notification) {
       toast.success(notification.content);
-      refreshInvitesAndNotifications();
+      addNotificationToCache(notification, queryClient);
     }
 
     function refreshInvitesAndNotifications() {
