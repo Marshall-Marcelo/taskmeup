@@ -1,8 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AcceptWorkspaceInvite } from '@taskmeup/shared';
+import type { AcceptWorkspaceInvite, CreateNotice } from '@taskmeup/shared';
 
 import { workspaceService } from '@/features/workspace/service/workspace';
 import { queryKeys } from '@/lib/query-keys';
+
+export function useGetWorkspaceNotices(workspaceId: string) {
+  return useQuery({
+    queryKey: queryKeys.workspace.notices(workspaceId),
+    queryFn: () => workspaceService.getWorkspaceNotices(workspaceId),
+  });
+}
+
+export function useCreateNotice(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (notice: CreateNotice) =>
+      workspaceService.createNotice(workspaceId, notice),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.workspace.notices(workspaceId),
+      }),
+  });
+}
 
 export function useCreateNewWorkspace() {
   const queryClient = useQueryClient();

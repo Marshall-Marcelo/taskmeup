@@ -3,13 +3,7 @@ import { Fragment } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -24,14 +18,17 @@ import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskDisplay } from '@/features/task';
 import { useGetWorkspaceTasks } from '@/features/task/hooks/useTask';
+import CreateNoticeDialog from '@/features/workspace/components/CreateNoticeDialog';
 import InviteMemberDialog from '@/features/workspace/components/InviteMemberDialog';
 import MemberDisplay from '@/features/workspace/components/MemberDisplay';
 import NewTaskDialog from '@/features/workspace/components/NewTaskDialog';
 import PendingInvites from '@/features/workspace/components/PendingInvites';
+import WorkspaceNotices from '@/features/workspace/components/WorkspaceNotices';
 import {
   useDeleteWorkspace,
   useGetWorkspaceDetails,
   useGetWorkspaceMembers,
+  useGetWorkspaces,
   useRenameWorkspace,
 } from '@/features/workspace/hooks/useWorkspace';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
@@ -42,6 +39,9 @@ type Props = {
 const SelectedWorkspacePage = ({ workspaceId }: Props) => {
   const [activeTab, setActiveTab] = useState('notice');
   const { role } = useWorkspaceContext();
+  const { data: workspaces } = useGetWorkspaces();
+  const noticeRole = workspaces?.find((w) => w.workspaceId === workspaceId)?.role;
+  const canPost = noticeRole === 'owner' || noticeRole === 'moderator';
 
   const {
     data: workspace,
@@ -88,11 +88,17 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
         </TabsList>
         <TabsContent value="notice">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row justify-between">
               <CardTitle>Notices</CardTitle>
-              <CardDescription>Notices</CardDescription>
+              {canPost && (
+                <CreateNoticeDialog key={workspaceId} workspaceId={workspaceId} />
+              )}
             </CardHeader>
-            <CardContent>Notices</CardContent>
+            <CardContent>
+              {activeTab === 'notice' && (
+                <WorkspaceNotices workspaceId={workspaceId} />
+              )}
+            </CardContent>
           </Card>
         </TabsContent>
         <TabsContent className="flex flex-col gap-2 items-start" value="tasks">

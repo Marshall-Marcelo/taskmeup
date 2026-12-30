@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 import {
   createNewWorkspace,
+  createNotice,
+  getWorkspaceNotices,
   getWorkspaceDetails,
   getWorkspaces,
   getWorkspaceMembers,
@@ -83,6 +85,45 @@ export async function getWorkspacesController(
     const workspaces = await getWorkspaces(userId);
 
     res.status(200).json(workspaces);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function createNoticeController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+    if (typeof workspaceId !== 'string') {
+      throw new BadRequestError('Malformed data');
+    }
+    if (!req.userId) {
+      throw new UnauthorizedError('Unauthorized');
+    }
+
+    await createNotice(req.userId, workspaceId, req.body.noticeContent);
+    res.status(201).json({ message: 'Notice posted' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getWorkspaceNoticesController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId } = req.params;
+    if (typeof workspaceId !== 'string') {
+      throw new BadRequestError('Malformed data');
+    }
+
+    const notices = await getWorkspaceNotices(workspaceId);
+    res.status(200).json(notices);
   } catch (error) {
     next(error);
   }

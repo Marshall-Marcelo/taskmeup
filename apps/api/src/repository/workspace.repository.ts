@@ -6,6 +6,7 @@ import type {
   WorkspaceInvite_DB,
   WorkspaceList_DB,
   WorkspaceMembers_DB,
+  WorkspaceNotice,
 } from '@taskmeup/shared';
 import { NotFoundError, ConflictError } from '@taskmeup/shared';
 import { createNotification } from './notification.repository.js';
@@ -85,7 +86,7 @@ export async function validateMembership(userId: string, workspaceId: string) {
     [workspaceId, userId],
   );
 
-  return result.rows[0].role;
+  return result.rows[0]?.role ?? null;
 }
 
 export async function validateMemberRole(userId: string, workspaceId: string) {
@@ -537,4 +538,44 @@ export async function removeMember(
   } finally {
     client.release();
   }
+}
+
+export async function createNotice(
+  userId: string,
+  workspaceId: string,
+  noticeContent: string,
+  noticeId: string,
+) {
+  const result = await pool.query(
+    `INSERT INTO workspace_notices(notice_id, workspace_id, created_by, notice_content)
+     VALUES ($1, $2, $3, $4)`,
+    [noticeId, workspaceId, userId, noticeContent],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function getWorkspaceNotices(
+  workspaceId: string,
+): Promise<WorkspaceNotice[]> {
+  const result = await pool.query<WorkspaceNotice>(
+    `SELECT
+       wn.notice_id AS "noticeId",
+       wn.workspace_id AS "workspaceId",
+       JSON_BUILD_OBJECT(
+         'userId', u.user_id,
+         'firstName', u.first_name,
+         'lastName', u.last_name
+       ) AS "createdBy",
+       wn.notice_content AS "noticeContent",
+       wn.created_at AS "createdAt",
+       wn.updated_at AS "updatedAt"
+     FROM workspace_notices wn
+     INNER JOIN users u ON u.user_id = wn.created_by
+     WHERE wn.workspace_id = $1
+     ORDER BY wn.created_at DESC, wn.notice_id DESC`,
+    [workspaceId],
+  );
+
+  return result.rows;
 }

@@ -95,3 +95,12 @@ export interface AcceptWorkspaceInvite {
   invitationId: string;
   workspaceId: string;
 }
+
+export interface WorkspaceNotice {
+  noticeId: string;
+  workspaceId: string;
+  createdBy: UserDisplayDetails;
+  noticeContent: string;
+  createdAt: string;
+  updatedAt: string | null;
+}

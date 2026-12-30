@@ -1,5 +1,6 @@
 import type {
   AcceptWorkspaceInvite,
+  CreateNotice,
   MessageResponse,
   NewWorkspaceResponse,
   PendingMember,
@@ -7,11 +8,28 @@ import type {
   WorkspaceInvite,
   WorkspaceList,
   WorkspaceMembers,
+  WorkspaceNotice,
 } from '@taskmeup/shared';
 
 import { ApiService } from '@/lib/api';
 
 class WorkspaceService extends ApiService {
+  async getWorkspaceNotices(workspaceId: string): Promise<WorkspaceNotice[]> {
+    return this.handleFetch<WorkspaceNotice[]>(`/workspace/${workspaceId}/notices`, {
+      method: 'GET',
+    });
+  }
+
+  async createNotice(
+    workspaceId: string,
+    notice: CreateNotice,
+  ): Promise<MessageResponse> {
+    return this.handleFetch<MessageResponse>(`/workspace/${workspaceId}/notices`, {
+      method: 'POST',
+      body: JSON.stringify(notice),
+    });
+  }
+
   async doesWorkspaceExist(workspaceId: string): Promise<boolean> {
     const data: boolean = await this.handleFetch(
       `/workspace/${workspaceId}/check`,

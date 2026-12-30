@@ -2,6 +2,8 @@ import { Router } from 'express';
 import type { Router as ExpressRouter } from 'express';
 import {
   createNewWorkspaceController,
+  createNoticeController,
+  getWorkspaceNoticesController,
   getWorkspaceDetailsController,
   getWorkspacesController,
   getWorkspaceMembersController,
@@ -24,7 +26,7 @@ import {
   validateWorkspaceId,
   validateRole,
 } from '../middleware/validate.middleware.js';
-import { InviteMemberSchema } from '@taskmeup/shared';
+import { CreateNoticeSchema, InviteMemberSchema } from '@taskmeup/shared';
 
 const router: ExpressRouter = Router();
 
@@ -36,6 +38,20 @@ router.patch('/decline', verifyAccessToken, denyWorkspaceInviteController);
 router.post('/accept', verifyAccessToken, acceptWorkspaceInviteController);
 
 // Nested Resource Routes
+router.get(
+  '/:workspaceId/notices',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  getWorkspaceNoticesController,
+);
+router.post(
+  '/:workspaceId/notices',
+  verifyAccessToken,
+  validateWorkspaceId('params'),
+  validateRole(['owner', 'moderator']),
+  validateBody(CreateNoticeSchema),
+  createNoticeController,
+);
 router.get(
   '/:workspaceId/check',
   verifyAccessToken,

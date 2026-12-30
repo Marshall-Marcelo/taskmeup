@@ -1,6 +1,8 @@
 import type { NewWorkspace } from '@taskmeup/shared';
 import {
   createWorkspace,
+  createNotice as createNotice_repo,
+  getWorkspaceNotices as getWorkspaceNotices_repo,
   validateMembership,
   validateMemberRole,
   getWorkspaceDetails as getWorkspaceDetails_repo,
@@ -105,6 +107,21 @@ export async function getWorkspaces(userId: string) {
   }));
 
   return parsedWorkspaces;
+}
+
+export async function createNotice(
+  userId: string,
+  workspaceId: string,
+  noticeContent: string,
+) {
+  const created = await createNotice_repo(userId, workspaceId, noticeContent, v7());
+  if (!created) {
+    throw new UnprocessableEntityError('Unable to create notice');
+  }
+}
+
+export async function getWorkspaceNotices(workspaceId: string) {
+  return getWorkspaceNotices_repo(workspaceId);
 }
 
 export async function getWorkspaceMembers(workspaceId: string) {

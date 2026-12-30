@@ -1,5 +1,11 @@
 import z from 'zod';
 
+export const CreateNoticeSchema = z.object({
+  noticeContent: z.string().trim().min(1, 'Notice content is required'),
+});
+
+export type CreateNotice = z.infer<typeof CreateNoticeSchema>;
+
 export const NewWorkspaceSchema = z.object({
   workspaceName: z
     .string()
