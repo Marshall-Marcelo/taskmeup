@@ -2,8 +2,11 @@ import type { Notification } from '../types/notification.js';
 import type { Message } from '../types/message.js';
 
 export interface ServerToClientEvents {
-  'workspace:invite-cancelled': () => void;
   'notification:new': (notification: Notification) => void;
+
+  'workspace:taskAssigned': () => void;
+  'workspace:invite-cancelled': () => void;
+
   'message:new': (message: Message) => void;
 }
 

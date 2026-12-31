@@ -1,11 +1,15 @@
 import { pool } from '../configs/db.js';
-import type {
-  NewTask,
-  Task_DB,
-  UpdateTask,
-  UserTask_DB,
-  WorkspaceList_DB,
+import {
+  ConflictError,
+  type CreatedNotification,
+  type NewTask,
+  type Task_DB,
+  type UpdateTask,
+  type UserTask_DB,
+  type WorkspaceList_DB,
 } from '@taskmeup/shared';
+import { createNotification } from './notification.repository.js';
+import { getDisplayUserDetails } from './auth.repository.js';
 
 export async function createTask(
   newTask: NewTask,
@@ -33,9 +37,20 @@ export async function createTask(
       ],
     );
 
+    const workspaceDetailFetch = await client.query(
+      `SELECT workspace_name FROM workspace
+       WHERE workspace_id = $1`,
+      [newTask.workspaceId],
+    );
+
+    const createdNotifications: CreatedNotification[] = [];
+
     if (newTask.members?.length) {
       const values: string[] = [];
       const params: string[] = [];
+
+      const workspaceName = workspaceDetailFetch.rows[0]?.workspace_name;
+      const taskCreator = await getDisplayUserDetails(userId, client);
 
       newTask.members.forEach((memberId, index) => {
         const offset = index * 2;
@@ -49,11 +64,30 @@ export async function createTask(
         VALUES ${values.join(', ')}`,
         params,
       );
+
+      newTask.members.forEach(async (memberId) => {
+        const notificationDetail = await createNotification(
+          client,
+          memberId,
+          userId,
+          'task_assigned',
+          'Task Assigned',
+          `${taskCreator.firstName} has assigned a task to you in ${workspaceName}`,
+          'task',
+          taskId,
+        );
+
+        if (!notificationDetail) {
+          throw new ConflictError('An error has occured');
+        }
+
+        createdNotifications.push(notificationDetail);
+      });
     }
 
     await client.query('COMMIT');
 
-    return true;
+    return createdNotifications;
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
@@ -100,47 +134,6 @@ export async function getTasksForWorkspace(
 }
 
 export async function getTasksForUser(userId: string) {
-  // const [activeWorkspacesResult, userTaskAssignmentsResult] = await Promise.all(
-  //   [
-  //     pool.query<WorkspaceList_DB>(
-  //       `SELECT DISTINCT w.workspace_id, w.workspace_name
-  //    FROM workspace w
-  //    INNER JOIN tasks t
-  //       ON t.workspace_id = w.workspace_id
-  //    INNER JOIN task_assignments ta
-  //       ON ta.task_id = t.task_id AND ta.user_id = $1`,
-  //       [userId],
-  //     ),
-
-  //     pool.query<Task_DB>(
-  //       `SELECT
-  //     t.*,
-  //     JSON_AGG(
-  //       JSON_BUILD_OBJECT(
-  //         'userId', member.user_id,
-  //         'firstName', member.first_name,
-  //         'lastName', member.last_name
-  //       )
-  //     ) as members,
-  //     JSON_BUILD_OBJECT(
-  //     'userId', creator.user_id,
-  //     'firstName', creator.first_name,
-  //     'lastName', creator.last_name
-  //     ) as "taskCreator"
-  //     FROM tasks t
-  //     INNER JOIN task_assignments ta
-  //       ON ta.task_id =  t.task_id AND ta.user_id = $1
-  //     INNER JOIN users creator
-  //       ON creator.user_id = t.created_by
-  //     LEFT JOIN task_assignments all_ta
-  //       ON all_ta.task_id = t.task_id
-  //     LEFT JOIN users member
-  //       ON all_ta.user_id = member.user_id
-  //     GROUP BY t.task_id, creator.user_id;`,
-  //       [userId],
-  //     ),
-  //   ],
-  // );
   const activeWorkspacesResult = await pool.query<WorkspaceList_DB>(
     `SELECT DISTINCT w.workspace_id, w.workspace_name
      FROM workspace w
@@ -234,8 +227,7 @@ export async function updateTask(updatedTask: UpdateTask) {
 
     await client.query(
       `DELETE FROM task_assignments
-       WHERE task_id = $1
-      `,
+       WHERE task_id = $1`,
       [updatedTask.taskId],
     );
 

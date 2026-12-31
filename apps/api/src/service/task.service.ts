@@ -12,11 +12,14 @@ import type {
   UpdateTask,
 } from '@taskmeup/shared';
 import { v7 } from 'uuid';
-import { UnprocessableEntityError } from '@taskmeup/shared';
+import { ConflictError, UnprocessableEntityError } from '@taskmeup/shared';
 import {
   parseMultipleTask,
   parseUserTasksPerWorkspace,
 } from '../utils/parse.js';
+import { getNotification } from '../repository/notification.repository.js';
+import { sendNotification } from '../socket/handlers/notification.handler.js';
+import { parseNotification } from '../utils/parse.js';
 
 export async function createNewTask(newTask: NewTask, userId: string) {
   if (!newTask || !userId) {
@@ -25,9 +28,24 @@ export async function createNewTask(newTask: NewTask, userId: string) {
 
   const taskId = v7();
 
-  const isTaskCreated = await createTask(newTask, taskId, userId);
+  const createdNotifications = await createTask(newTask, taskId, userId);
 
-  return isTaskCreated;
+  createdNotifications.forEach(async (notif) => {
+    const notificationDetail = await getNotification(
+      notif?.notification_id,
+      notif?.user_id,
+    );
+
+    if (!notificationDetail) {
+      throw new ConflictError('Error in notification retrieval');
+    }
+
+    const parsedNotification = parseNotification(notificationDetail);
+
+    sendNotification(parsedNotification.userId, parsedNotification);
+  });
+
+  return true;
 }
 
 export async function getTasksForWorkspace(workspaceId: string) {
@@ -36,21 +54,6 @@ export async function getTasksForWorkspace(workspaceId: string) {
   }
 
   const workspaceTasks = await getTasksForWorkspace_repo(workspaceId);
-
-  // const parsedWorkspaceTasks: Task[] = workspaceTasks.map((task) => ({
-  //   taskId: task.task_id,
-  //   taskName: task.task_name,
-  //   taskDescription: task.task_description,
-  //   workspaceId: task.workspace_id,
-  //   createdBy: task.created_by,
-  //   status: task.status,
-  //   priority: task.priority,
-  //   dueDate: task.due_date ?? null,
-  //   createdAt: task.created_at,
-  //   updatedAt: task.updated_at ?? null,
-  //   members: task.members,
-  //   taskCreator: task.taskCreator,
-  // }));
 
   const parsedWorkspaceTasks: Task[] = parseMultipleTask(workspaceTasks);
 
