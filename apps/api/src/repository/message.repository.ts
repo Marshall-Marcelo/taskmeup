@@ -8,6 +8,8 @@ import {
   type ConversationListDirect,
   type ConversationListGroup,
 } from '@taskmeup/shared';
+import { createNotification } from './notification.repository.js';
+import { getDisplayUserDetails } from './auth.repository.js';
 
 export async function getUsersForSearch(
   searchInput: string,
@@ -417,23 +419,93 @@ export async function getUserConversationsDirect(
 }
 
 export async function acceptMessageRequest(conversationId: string) {
-  const result = await pool.query(
-    `UPDATE message_requests
-     SET status = 'accepted'
-     WHERE conversation_id = $1`,
-    [conversationId],
-  );
+  const client = await pool.connect();
 
-  return (result.rowCount ?? 0) > 0;
+  try {
+    await client.query('BEGIN');
+
+    const updateResult = await pool.query(
+      `UPDATE message_requests
+       SET status = 'accepted'
+       WHERE conversation_id = $1
+       RETURNING sender_id, recipient_id, request_id`,
+      [conversationId],
+    );
+
+    const returnedIds = updateResult.rows[0] ?? null;
+
+    if (!returnedIds) {
+      throw new NotFoundError('Message request does not exist');
+    }
+
+    const recipientDetails = await getDisplayUserDetails(
+      returnedIds.recipient_id,
+      client,
+    );
+
+    const notification = await createNotification(
+      client,
+      returnedIds.sender_id,
+      returnedIds.recipient_id,
+      'message_request',
+      'Message Request Accepted',
+      `${recipientDetails.firstName} ${recipientDetails.lastName} has accepted your message request`,
+      'message_request',
+      returnedIds.request_id,
+    );
+
+    await client.query('COMMIT');
+    return notification;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function declineMessageRequest(conversationId: string) {
-  const result = await pool.query(
-    `UPDATE message_requests
-     SET status = 'denied'
-     WHERE conversation_id = $1`,
-    [conversationId],
-  );
+  const client = await pool.connect();
 
-  return (result.rowCount ?? 0) > 0;
+  try {
+    await client.query('BEGIN');
+
+    const updateResult = await client.query(
+      `UPDATE message_requests
+       SET status = 'denied'
+       WHERE conversation_id = $1 AND status = 'pending'
+       RETURNING sender_id, recipient_id, request_id`,
+      [conversationId],
+    );
+
+    const returnedIds = updateResult.rows[0] ?? null;
+
+    if (!returnedIds) {
+      throw new NotFoundError('Pending message request does not exist');
+    }
+
+    const recipientDetails = await getDisplayUserDetails(
+      returnedIds.recipient_id,
+      client,
+    );
+
+    const notification = await createNotification(
+      client,
+      returnedIds.sender_id,
+      returnedIds.recipient_id,
+      'message_request',
+      'Message Request Declined',
+      `${recipientDetails.firstName} ${recipientDetails.lastName} has declined your message request`,
+      'message_request',
+      returnedIds.request_id,
+    );
+
+    await client.query('COMMIT');
+    return notification;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }

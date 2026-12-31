@@ -15,19 +15,16 @@ export function useNotificationSocket() {
       addNotificationToCache(notification, queryClient);
     }
 
-    function refreshInvitesAndNotifications() {
+    function refreshInvites() {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.invites() });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.user.notifications(),
-      });
     }
 
     socket.on('notification:new', handleNotification);
-    socket.on('workspace:invite-cancelled', refreshInvitesAndNotifications);
+    socket.on('workspace:invite-cancelled', refreshInvites);
 
     return () => {
       socket.off('notification:new', handleNotification);
-      socket.off('workspace:invite-cancelled', refreshInvitesAndNotifications);
+      socket.off('workspace:invite-cancelled', refreshInvites);
     };
   }, [queryClient]);
 }

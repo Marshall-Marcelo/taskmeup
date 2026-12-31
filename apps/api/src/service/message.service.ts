@@ -1,5 +1,6 @@
 import {
   BadRequestError,
+  ConflictError,
   type ConversationResponse,
   type ConversationType,
   type DirectConversation,
@@ -24,9 +25,15 @@ import {
   getUserConversationsGroup as getUserConversationsGroup_repo,
   getConversationGroupName,
 } from '../repository/message.repository.js';
-import { parseMessage, parseMessageRequest } from '../utils/parse.js';
+import {
+  parseMessage,
+  parseMessageRequest,
+  parseNotification,
+} from '../utils/parse.js';
 import { sendMessage as sendMessage_socket } from '../socket/handlers/message.handler.js';
 import { v7 } from 'uuid';
+import { getNotification } from '../repository/notification.repository.js';
+import { sendNotification } from '../socket/handlers/notification.handler.js';
 
 export async function getUsersForSearch(searchInput: string, userId: string) {
   const users = await getUsersForSearch_repo(searchInput, userId);
@@ -165,15 +172,49 @@ export async function getUserMessageRequests(userId: string) {
 }
 
 export async function acceptMessageRequest(conversationId: string) {
-  const isAccepted = await acceptMessageRequest_repo(conversationId);
+  const createdNotification = await acceptMessageRequest_repo(conversationId);
 
-  return isAccepted;
+  if (!createdNotification) {
+    throw new ConflictError('Error in notification creation');
+  }
+
+  const notificationDetails = await getNotification(
+    createdNotification?.notification_id,
+    createdNotification?.user_id,
+  );
+
+  if (!notificationDetails) {
+    throw new ConflictError('Error in notification retrieval');
+  }
+
+  const parsedNotification = parseNotification(notificationDetails);
+
+  sendNotification(parsedNotification.userId, parsedNotification);
+
+  return true;
 }
 
 export async function declineMessageRequest(conversationId: string) {
-  const isDeclined = await declineMessageRequest_repo(conversationId);
+  const createdNotification = await declineMessageRequest_repo(conversationId);
 
-  return isDeclined;
+  if (!createdNotification) {
+    throw new ConflictError('Error in notification creation');
+  }
+
+  const notificationDetails = await getNotification(
+    createdNotification?.notification_id,
+    createdNotification?.user_id,
+  );
+
+  if (!notificationDetails) {
+    throw new ConflictError('Error in notification retrieval');
+  }
+
+  const parsedNotification = parseNotification(notificationDetails);
+
+  sendNotification(parsedNotification.userId, parsedNotification);
+
+  return true;
 }
 
 export async function getUserConversationsDirect(

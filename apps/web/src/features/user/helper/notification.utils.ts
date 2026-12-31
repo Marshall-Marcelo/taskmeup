@@ -23,7 +23,7 @@ export function addNotificationToCache(
       return {
         ...oldData,
         pages: oldData.pages.map((page, index) =>
-          index === 0 ? { ...page, data: [...page.data, notification] } : page,
+          index === 0 ? { ...page, data: [notification, ...page.data] } : page,
         ),
       };
     },
