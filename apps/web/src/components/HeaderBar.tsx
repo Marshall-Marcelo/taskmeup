@@ -186,9 +186,6 @@ const HeaderMenuDropdown = ({ firstName }: HeaderMenuDropdownProps) => {
         <DropdownMenuGroup>
           <DropdownMenuLabel>Hi, {firstName}</DropdownMenuLabel>
           <DropdownMenuItem className="focus:bg-transparent data-highlighted:bg-transparent">
-            <Link to="/settings">Settings</Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="focus:bg-transparent data-highlighted:bg-transparent">
             <Button
               disabled={isPending}
               onClick={handleLogout}

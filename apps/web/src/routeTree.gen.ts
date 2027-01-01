@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as publicRouteRouteImport } from './routes/(public)/route'
 import { Route as appDashboardRouteImport } from './routes/(app)/dashboard'
-import { Route as appSettingsRouteImport } from './routes/(app)/settings'
 import { Route as publicForbiddenRouteImport } from './routes/(public)/forbidden'
 import { Route as publicLoginRouteImport } from './routes/(public)/login'
 import { Route as publicRegisterRouteImport } from './routes/(public)/register'
@@ -44,11 +43,6 @@ const publicRouteRoute = publicRouteRouteImport.update({
 const appDashboardRoute = appDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appSettingsRoute = appSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => appRouteRoute,
 } as any)
 const publicForbiddenRoute = publicForbiddenRouteImport.update({
@@ -121,7 +115,6 @@ const appMessagesNewUserIdRoute = appMessagesNewUserIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof appDashboardRoute
-  '/settings': typeof appSettingsRoute
   '/forbidden': typeof publicForbiddenRoute
   '/login': typeof publicLoginRoute
   '/register': typeof publicRegisterRoute
@@ -139,7 +132,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof appDashboardRoute
-  '/settings': typeof appSettingsRoute
   '/forbidden': typeof publicForbiddenRoute
   '/login': typeof publicLoginRoute
   '/register': typeof publicRegisterRoute
@@ -160,7 +152,6 @@ export interface FileRoutesById {
   '/(app)': typeof appRouteRouteWithChildren
   '/(public)': typeof publicRouteRouteWithChildren
   '/(app)/dashboard': typeof appDashboardRoute
-  '/(app)/settings': typeof appSettingsRoute
   '/(public)/forbidden': typeof publicForbiddenRoute
   '/(public)/login': typeof publicLoginRoute
   '/(public)/register': typeof publicRegisterRoute
@@ -180,7 +171,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
-    | '/settings'
     | '/forbidden'
     | '/login'
     | '/register'
@@ -198,7 +188,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
-    | '/settings'
     | '/forbidden'
     | '/login'
     | '/register'
@@ -218,7 +207,6 @@ export interface FileRouteTypes {
     | '/(app)'
     | '/(public)'
     | '/(app)/dashboard'
-    | '/(app)/settings'
     | '/(public)/forbidden'
     | '/(public)/login'
     | '/(public)/register'
@@ -268,13 +256,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof appDashboardRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/settings': {
-      id: '/(app)/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof appSettingsRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(public)/forbidden': {
@@ -373,7 +354,6 @@ declare module '@tanstack/react-router' {
 
 interface appRouteRouteChildren {
   appDashboardRoute: typeof appDashboardRoute
-  appSettingsRoute: typeof appSettingsRoute
   appMessagesRequestsRoute: typeof appMessagesRequestsRoute
   appWorkspaceWorkspaceIdRoute: typeof appWorkspaceWorkspaceIdRoute
   appWorkspaceNewRoute: typeof appWorkspaceNewRoute
@@ -388,7 +368,6 @@ interface appRouteRouteChildren {
 
 const appRouteRouteChildren: appRouteRouteChildren = {
   appDashboardRoute: appDashboardRoute,
-  appSettingsRoute: appSettingsRoute,
   appMessagesRequestsRoute: appMessagesRequestsRoute,
   appWorkspaceWorkspaceIdRoute: appWorkspaceWorkspaceIdRoute,
   appWorkspaceNewRoute: appWorkspaceNewRoute,
