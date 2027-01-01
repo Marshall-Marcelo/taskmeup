@@ -424,7 +424,7 @@ export async function acceptMessageRequest(conversationId: string) {
   try {
     await client.query('BEGIN');
 
-    const updateResult = await pool.query(
+    const updateResult = await client.query(
       `UPDATE message_requests
        SET status = 'accepted'
        WHERE conversation_id = $1
