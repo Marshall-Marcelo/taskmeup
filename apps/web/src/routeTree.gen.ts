@@ -20,7 +20,6 @@ import { Route as appInvitesIndexRouteImport } from './routes/(app)/invites/inde
 import { Route as appMessagesIndexRouteImport } from './routes/(app)/messages/index'
 import { Route as appMessagesRequestsRouteImport } from './routes/(app)/messages/requests'
 import { Route as appTaskIndexRouteImport } from './routes/(app)/task/index'
-import { Route as appWorkspaceIndexRouteImport } from './routes/(app)/workspace/index'
 import { Route as appWorkspaceWorkspaceIdRouteImport } from './routes/(app)/workspace/$workspaceId'
 import { Route as appWorkspaceNewRouteImport } from './routes/(app)/workspace/new'
 import { Route as appMessagesConvoConversationIdRouteImport } from './routes/(app)/messages/convo/$conversationId'
@@ -80,11 +79,6 @@ const appTaskIndexRoute = appTaskIndexRouteImport.update({
   path: '/task/',
   getParentRoute: () => appRouteRoute,
 } as any)
-const appWorkspaceIndexRoute = appWorkspaceIndexRouteImport.update({
-  id: '/workspace/',
-  path: '/workspace/',
-  getParentRoute: () => appRouteRoute,
-} as any)
 const appWorkspaceWorkspaceIdRoute = appWorkspaceWorkspaceIdRouteImport.update({
   id: '/workspace/$workspaceId',
   path: '/workspace/$workspaceId',
@@ -124,7 +118,6 @@ export interface FileRoutesByFullPath {
   '/invites/': typeof appInvitesIndexRoute
   '/messages/': typeof appMessagesIndexRoute
   '/task/': typeof appTaskIndexRoute
-  '/workspace/': typeof appWorkspaceIndexRoute
   '/messages/convo/$conversationId': typeof appMessagesConvoConversationIdRoute
   '/messages/new/$userId': typeof appMessagesNewUserIdRoute
   '/messages/new/': typeof appMessagesNewIndexRoute
@@ -141,7 +134,6 @@ export interface FileRoutesByTo {
   '/invites': typeof appInvitesIndexRoute
   '/messages': typeof appMessagesIndexRoute
   '/task': typeof appTaskIndexRoute
-  '/workspace': typeof appWorkspaceIndexRoute
   '/messages/convo/$conversationId': typeof appMessagesConvoConversationIdRoute
   '/messages/new/$userId': typeof appMessagesNewUserIdRoute
   '/messages/new': typeof appMessagesNewIndexRoute
@@ -161,7 +153,6 @@ export interface FileRoutesById {
   '/(app)/invites/': typeof appInvitesIndexRoute
   '/(app)/messages/': typeof appMessagesIndexRoute
   '/(app)/task/': typeof appTaskIndexRoute
-  '/(app)/workspace/': typeof appWorkspaceIndexRoute
   '/(app)/messages/convo/$conversationId': typeof appMessagesConvoConversationIdRoute
   '/(app)/messages/new/$userId': typeof appMessagesNewUserIdRoute
   '/(app)/messages/new/': typeof appMessagesNewIndexRoute
@@ -180,7 +171,6 @@ export interface FileRouteTypes {
     | '/invites/'
     | '/messages/'
     | '/task/'
-    | '/workspace/'
     | '/messages/convo/$conversationId'
     | '/messages/new/$userId'
     | '/messages/new/'
@@ -197,7 +187,6 @@ export interface FileRouteTypes {
     | '/invites'
     | '/messages'
     | '/task'
-    | '/workspace'
     | '/messages/convo/$conversationId'
     | '/messages/new/$userId'
     | '/messages/new'
@@ -216,7 +205,6 @@ export interface FileRouteTypes {
     | '/(app)/invites/'
     | '/(app)/messages/'
     | '/(app)/task/'
-    | '/(app)/workspace/'
     | '/(app)/messages/convo/$conversationId'
     | '/(app)/messages/new/$userId'
     | '/(app)/messages/new/'
@@ -307,13 +295,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appTaskIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
-    '/(app)/workspace/': {
-      id: '/(app)/workspace/'
-      path: '/workspace'
-      fullPath: '/workspace/'
-      preLoaderRoute: typeof appWorkspaceIndexRouteImport
-      parentRoute: typeof appRouteRoute
-    }
     '/(app)/workspace/$workspaceId': {
       id: '/(app)/workspace/$workspaceId'
       path: '/workspace/$workspaceId'
@@ -360,7 +341,6 @@ interface appRouteRouteChildren {
   appInvitesIndexRoute: typeof appInvitesIndexRoute
   appMessagesIndexRoute: typeof appMessagesIndexRoute
   appTaskIndexRoute: typeof appTaskIndexRoute
-  appWorkspaceIndexRoute: typeof appWorkspaceIndexRoute
   appMessagesConvoConversationIdRoute: typeof appMessagesConvoConversationIdRoute
   appMessagesNewUserIdRoute: typeof appMessagesNewUserIdRoute
   appMessagesNewIndexRoute: typeof appMessagesNewIndexRoute
@@ -374,7 +354,6 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appInvitesIndexRoute: appInvitesIndexRoute,
   appMessagesIndexRoute: appMessagesIndexRoute,
   appTaskIndexRoute: appTaskIndexRoute,
-  appWorkspaceIndexRoute: appWorkspaceIndexRoute,
   appMessagesConvoConversationIdRoute: appMessagesConvoConversationIdRoute,
   appMessagesNewUserIdRoute: appMessagesNewUserIdRoute,
   appMessagesNewIndexRoute: appMessagesNewIndexRoute,
