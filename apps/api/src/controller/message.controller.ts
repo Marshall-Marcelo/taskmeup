@@ -314,8 +314,6 @@ export async function getUserConversationsDirectController(
       throw new UnauthorizedError('Unauthorized');
     }
 
-    console.log(messageType);
-
     const userDirectConversations = await getUserConversationsDirect(
       userId,
       messageType,

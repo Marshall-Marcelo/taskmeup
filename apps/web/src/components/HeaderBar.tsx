@@ -259,8 +259,6 @@ const NotificationDrawer = ({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-          console.log('Intersection:', entries[0].isIntersecting);
-
           fetchPage();
         }
       },

@@ -1,4 +1,4 @@
-import z from 'zod';
+import { z } from 'zod';
 
 export const NewTaskSchema = z.object({
   workspaceId: z.string().trim(),

@@ -394,7 +394,6 @@ const TaskInformationDialog = ({
                                   (member) =>
                                     member.value === (value as string),
                                 );
-                                console.log(member, 'This member');
                                 if (member) handleMemberSelect(member);
                               }}
                             >

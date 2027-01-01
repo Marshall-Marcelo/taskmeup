@@ -46,7 +46,7 @@ export function initializeSocket(httpServer: HttpServer) {
     });
 
     socket.on('conversation:leave', (conversationId: string) =>
-      socket.join(`conversation:${conversationId}`),
+      socket.leave(`conversation:${conversationId}`),
     );
 
     socket.on('disconnect', () => {

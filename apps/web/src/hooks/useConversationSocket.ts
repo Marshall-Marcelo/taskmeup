@@ -5,7 +5,6 @@ import { socket } from '@/lib/socket';
 export function useConversationSocket(conversationId: string) {
   useEffect(() => {
     const joinConversation = () => {
-      console.log(`Joined ${conversationId}`);
       socket.emit('conversation:join', conversationId);
     };
 

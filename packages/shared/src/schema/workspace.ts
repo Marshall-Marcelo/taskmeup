@@ -1,4 +1,4 @@
-import z from 'zod';
+import { z } from 'zod';
 
 export const CreateNoticeSchema = z.object({
   noticeContent: z.string().trim().min(1, 'Notice content is required'),

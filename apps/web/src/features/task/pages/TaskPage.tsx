@@ -9,7 +9,6 @@ const TaskPage = () => {
 
   if (isFetchingUserTasks) return <Spinner />;
 
-  console.log(workspaces);
   return (
     <Card className="w-full">
       <CardHeader>

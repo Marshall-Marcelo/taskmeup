@@ -3,10 +3,15 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev:web": "pnpm --filter web dev",
-    "dev:api": "pnpm --filter api dev",
-    "dev": "pnpm --parallel --filter web --filter api dev",
-    "build": "pnpm -r build"
+    "build:shared": "pnpm --filter @taskmeup/shared build",
+    "build:api": "pnpm --filter api... build",
+    "build:web": "pnpm --filter web... build",
+    "build": "pnpm -r build",
+    "dev:shared": "pnpm --filter @taskmeup/shared dev",
+    "dev:api": "pnpm build:shared && pnpm --parallel --filter api... dev",
+    "dev:web": "pnpm build:shared && pnpm --parallel --filter web... dev",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @taskmeup/shared --filter api --filter web dev",
+    "start:api": "pnpm --filter api start"
   },
   "keywords": [],
   "author": "",
@@ -19,5 +24,9 @@
     }
   },
   "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22 <23",
+    "pnpm": "12.21.0"
+  },
   "type": "module"
 }
