@@ -1,4 +1,5 @@
 import { env } from './configs/env.js';
+import { corsOptions } from './configs/cors.js';
 import express, { type Application } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -12,15 +13,21 @@ import messageRoutes from './route/message.route.js';
 
 export function buildApp(): Application {
   const app = express();
-  const environment = env.ENVIRONMENT;
+  app.use(env.IS_PRODUCTION ? morgan('tiny') : morgan('dev'));
+  app.use(cors(corsOptions));
 
-  app.use(environment === 'dev' ? morgan('dev') : morgan('tiny'));
-  app.use(
-    cors({
-      origin: env.CLIENT_URL,
-      credentials: true,
-    }),
-  );
+  app.use((req, res, next) => {
+    const origin = req.get('Origin');
+    const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+    if (
+      !readOnly &&
+      (origin !== undefined || env.COOKIE_SAME_SITE === 'none') &&
+      origin !== env.CLIENT_URL
+    ) {
+      return res.status(403).json({ message: 'Invalid origin' });
+    }
+    next();
+  });
 
   app.get('/health', (_req, res) => {
     res.status(200).json({

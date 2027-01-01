@@ -1,5 +1,10 @@
 import type { Request, Response, NextFunction } from 'express';
 import {
+  accessTokenCookieOptions,
+  cookieOptions,
+  refreshTokenCookieOptions,
+} from '../configs/cookie.js';
+import {
   registerUser,
   loginUser,
   refreshAccessToken,
@@ -42,19 +47,8 @@ export async function loginUserController(
       password,
     );
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-      maxAge: 15 * 60 * 1000,
-    });
+    res.cookie('refreshToken', refreshToken, refreshTokenCookieOptions);
+    res.cookie('accessToken', accessToken, accessTokenCookieOptions);
 
     res.status(200).json({ user: parsedUser, message: 'Login Success' });
   } catch (error) {
@@ -68,16 +62,8 @@ export async function logoutUserController(
   next: NextFunction,
 ) {
   try {
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-    });
-    res.clearCookie('accessToken', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-    });
+    res.clearCookie('refreshToken', cookieOptions);
+    res.clearCookie('accessToken', cookieOptions);
 
     res.status(200).json({ message: 'Logout Success' });
   } catch (error) {
@@ -119,12 +105,7 @@ export async function refreshAccessTokenController(
 
     const accessToken = await refreshAccessToken(refreshToken);
 
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-      maxAge: 15 * 60 * 1000,
-    });
+    res.cookie('accessToken', accessToken, accessTokenCookieOptions);
 
     res.status(200).end();
   } catch (error) {

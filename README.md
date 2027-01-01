@@ -72,6 +72,7 @@ PGADMIN_PASSWORD=replace_with_local_pgadmin_password
 PORT=5000
 ENVIRONMENT=dev
 CLIENT_URL=http://localhost:5173
+COOKIE_SAME_SITE=lax
 DATABASE_URL=postgresql://admin:replace_with_local_database_password@localhost:5432/taskmeup
 JWT_SECRET_ACCESS=replace_with_access_secret
 JWT_SECRET_REFRESH=replace_with_refresh_secret
@@ -88,6 +89,21 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```dotenv
 VITE_API_URL=http://localhost:5000
 ```
+
+Use the exact browser origin for `CLIENT_URL`, including the port and no
+path. Express and Socket.IO share this setting. Set `VITE_API_URL` to the
+API origin before starting Vite or building the web app.
+
+| Setup | `ENVIRONMENT` | `COOKIE_SAME_SITE` | Secure cookies |
+| --- | --- | --- | --- |
+| Local HTTP on localhost | `dev` | `lax` (default) | No |
+| HTTPS on the same site, including sibling subdomains | `production` | `lax` (default) | Yes |
+| HTTPS on different sites | `production` | `none` | Yes |
+
+Production requires an HTTPS frontend and API. Use `none` only for
+cross-site hosting. In that mode, write requests must include an `Origin`
+header matching `CLIENT_URL`. Browsers that block third-party cookies may
+still prevent cross-site sign-in. Restart the API after changing its settings.
 
 ### 3. Initialize PostgreSQL
 

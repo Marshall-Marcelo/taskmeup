@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import type { Server as HttpServer } from 'node:http';
-import { env } from './env.js';
+import { corsOptions } from './cors.js';
 import { authenticateSocket } from '../socket/socket.middleware.js';
 
 import type {
@@ -26,9 +26,15 @@ export function initializeSocket(httpServer: HttpServer) {
     InterServerEvents,
     SocketData
   >(httpServer, {
-    cors: {
-      origin: env.CLIENT_URL,
-      credentials: true,
+    cors: corsOptions,
+    allowRequest: (req, callback) => {
+      // Same-origin polling can omit Origin. WebSocket upgrades must match.
+      const origin = req.headers.origin;
+      const sameOriginPolling =
+        origin === undefined &&
+        !req.headers.upgrade &&
+        req.headers['sec-fetch-site'] === 'same-origin';
+      callback(null, origin === corsOptions.origin || sameOriginPolling);
     },
   });
 
