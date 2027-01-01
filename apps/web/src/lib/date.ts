@@ -1,11 +1,12 @@
 import {
   differenceInCalendarDays,
-  differenceInCalendarMonths,
-  differenceInCalendarWeeks,
-  differenceInCalendarYears,
+  differenceInDays,
   differenceInHours,
   differenceInMinutes,
+  differenceInMonths,
   differenceInSeconds,
+  differenceInWeeks,
+  differenceInYears,
   format,
 } from 'date-fns';
 
@@ -48,10 +49,10 @@ export function notificationTimeDateDisplay(date: date) {
   const seconds = differenceInSeconds(now, date);
   const minutes = differenceInMinutes(now, date);
   const hours = differenceInHours(now, date);
-  const days = differenceInCalendarDays(now, date);
-  const weeks = differenceInCalendarWeeks(now, date);
-  const months = differenceInCalendarMonths(now, date);
-  const years = differenceInCalendarYears(now, date);
+  const days = differenceInDays(now, date);
+  const weeks = differenceInWeeks(now, date);
+  const months = differenceInMonths(now, date);
+  const years = differenceInYears(now, date);
 
   if (years > 0) return `${years}y`;
   if (months > 0) return `${months}mo`;
