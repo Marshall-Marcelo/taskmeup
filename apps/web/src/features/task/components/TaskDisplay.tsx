@@ -61,13 +61,17 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import TaskDisplayBadge from '@/features/task/components/TaskDisplayBadge';
-import { useUpdateSelectedTask } from '@/features/task/hooks/useTask';
+import {
+  useTaskAction,
+  useUpdateSelectedTask,
+} from '@/features/task/hooks/useTask';
 import { formatDeadline, formatHumanReadableDate } from '@/lib/date';
 
 export interface TaskDisplayProps extends Task {
   workspaceMembers?: WorkspaceMembers[] | undefined;
   isFetchingWorkspaceMembers?: boolean;
   displayActions?: boolean;
+  canDelete?: boolean;
 }
 
 const TaskDisplay = ({
@@ -85,6 +89,7 @@ const TaskDisplay = ({
   taskCreator,
   workspaceMembers,
   isFetchingWorkspaceMembers,
+  canDelete,
   displayActions = true,
 }: TaskDisplayProps) => {
   const statusBackground: Record<TaskStatus, string> = {
@@ -127,6 +132,7 @@ const TaskDisplay = ({
         taskCreator={taskCreator}
         workspaceMembers={workspaceMembers}
         isFetchingWorkspaceMembers={isFetchingWorkspaceMembers}
+        canDelete={canDelete}
         displayActions={displayActions}
       />
     </div>
@@ -149,7 +155,10 @@ const TaskInformationDialog = ({
   workspaceMembers = [],
   isFetchingWorkspaceMembers,
   displayActions,
+  canDelete,
 }: TaskDisplayProps) => {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const { mutate: runAction, isPending } = useTaskAction(workspaceId, taskId);
   const [isEditEnabled, setIsEditEnabled] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -194,7 +203,18 @@ const TaskInformationDialog = ({
     form.reset();
     setSelectedMembers(initialExistingMembers);
     setIsEditEnabled(false);
+    setConfirmDelete(false);
     setIsDialogOpen(false);
+  };
+
+  const handleAction = (action: 'complete' | 'delete') => {
+    runAction(action, {
+      onSuccess: (data) => {
+        handleDialogClose();
+        toast.success(data.message);
+      },
+      onError: (error) => toast.error(error.message),
+    });
   };
 
   const handleFormReset = () => {
@@ -260,7 +280,12 @@ const TaskInformationDialog = ({
   ];
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    <Dialog
+      open={isDialogOpen}
+      onOpenChange={(open) =>
+        open ? setIsDialogOpen(true) : handleDialogClose()
+      }
+    >
       <DialogTrigger
         nativeButton={false}
         render={<ChevronRight />}
@@ -283,33 +308,64 @@ const TaskInformationDialog = ({
               <TaskDisplayBadge value={status} valueKey={'status'} />
               <TaskDisplayBadge value={priority} valueKey={'priority'} />
             </div>
-            <div className="flex gap-4">
-              {displayActions && (
-                <>
-                  {isEditEnabled ? (
-                    <Pen
-                      onClick={() => {
-                        setIsEditEnabled(false);
-                        form.reset();
-                      }}
-                    />
-                  ) : (
-                    <Edit
-                      onClick={() => {
-                        setIsEditEnabled(true);
-                        form.reset();
-                      }}
-                    />
-                  )}
-
-                  <Trash
-                    onClick={() => console.log(taskId)}
-                    className="text-red-500"
-                  />
-                </>
-              )}
-              <Check className="text-green-500" />
-            </div>
+            {confirmDelete ? (
+              <>
+                <p>Permanently delete this task for everyone?</p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={isPending}
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    disabled={isPending}
+                    onClick={() => handleAction('delete')}
+                  >
+                    Delete task
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="flex gap-2">
+                {displayActions && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={isEditEnabled ? 'Cancel editing' : 'Edit task'}
+                    disabled={isPending || isUpdatingTask}
+                    onClick={() => {
+                      setIsEditEnabled(!isEditEnabled);
+                      handleFormReset();
+                    }}
+                  >
+                    {isEditEnabled ? <Pen /> : <Edit />}
+                  </Button>
+                )}
+                {!isEditEnabled && canDelete && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Delete task"
+                    disabled={isPending}
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    <Trash className="text-destructive" />
+                  </Button>
+                )}
+                {!isEditEnabled && status !== 'completed' && (
+                  <Button
+                    variant="ghost"
+                    disabled={isPending}
+                    onClick={() => handleAction('complete')}
+                  >
+                    <Check className="text-green-500" />
+                  </Button>
+                )}
+              </div>
+            )}
           </Field>
         </DialogHeader>
         {isEditEnabled ? (

@@ -28,7 +28,6 @@ import {
   useDeleteWorkspace,
   useGetWorkspaceDetails,
   useGetWorkspaceMembers,
-  useGetWorkspaces,
   useRenameWorkspace,
 } from '@/features/workspace/hooks/useWorkspace';
 import { useWorkspaceContext } from '@/hooks/useWorkspaceContext';
@@ -39,9 +38,7 @@ type Props = {
 const SelectedWorkspacePage = ({ workspaceId }: Props) => {
   const [activeTab, setActiveTab] = useState('notice');
   const { role } = useWorkspaceContext();
-  const { data: workspaces } = useGetWorkspaces();
-  const noticeRole = workspaces?.find((w) => w.workspaceId === workspaceId)?.role;
-  const canPost = noticeRole === 'owner' || noticeRole === 'moderator';
+  const isNotMember = role === 'owner' || role === 'moderator';
 
   const {
     data: workspace,
@@ -61,8 +58,7 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
   if (isError) return <div>Forbidden</div>;
   if (isFetchingWorkspaceDetails || isFetching) return <Spinner />;
 
-  const canInvite =
-    (role === 'moderator' || role === 'owner') && !workspace.isPrimary;
+  const canInvite = isNotMember && !workspace.isPrimary;
 
   return (
     <div className="flex flex-col gap-4">
@@ -90,8 +86,11 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
           <Card>
             <CardHeader className="flex flex-row justify-between">
               <CardTitle>Notices</CardTitle>
-              {canPost && (
-                <CreateNoticeDialog key={workspaceId} workspaceId={workspaceId} />
+              {isNotMember && (
+                <CreateNoticeDialog
+                  key={workspaceId}
+                  workspaceId={workspaceId}
+                />
               )}
             </CardHeader>
             <CardContent>
@@ -128,6 +127,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                             <TaskDisplay
                               key={task.taskId}
                               taskId={task.taskId}
+                              canDelete={
+                                role === 'owner' || role === 'moderator'
+                              }
                               workspaceId={task.workspaceId}
                               taskName={task.taskName}
                               taskDescription={task.taskDescription}
@@ -158,6 +160,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                             <TaskDisplay
                               key={task.taskId}
                               taskId={task.taskId}
+                              canDelete={
+                                role === 'owner' || role === 'moderator'
+                              }
                               workspaceId={task.workspaceId}
                               taskName={task.taskName}
                               taskDescription={task.taskDescription}
@@ -188,6 +193,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                             <TaskDisplay
                               key={task.taskId}
                               taskId={task.taskId}
+                              canDelete={
+                                role === 'owner' || role === 'moderator'
+                              }
                               workspaceId={task.workspaceId}
                               taskName={task.taskName}
                               taskDescription={task.taskDescription}
@@ -218,6 +226,9 @@ const SelectedWorkspacePage = ({ workspaceId }: Props) => {
                             <TaskDisplay
                               key={task.taskId}
                               taskId={task.taskId}
+                              canDelete={
+                                role === 'owner' || role === 'moderator'
+                              }
                               workspaceId={task.workspaceId}
                               taskName={task.taskName}
                               taskDescription={task.taskDescription}

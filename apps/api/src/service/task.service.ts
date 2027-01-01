@@ -1,4 +1,6 @@
 import {
+  completeTask as completeTask_repo,
+  deleteTask as deleteTask_repo,
   createTask,
   updateTask as updateTask_repo,
   getTasksForWorkspace as getTasksForWorkspace_repo,
@@ -12,7 +14,11 @@ import type {
   UpdateTask,
 } from '@taskmeup/shared';
 import { v7 } from 'uuid';
-import { ConflictError, UnprocessableEntityError } from '@taskmeup/shared';
+import {
+  NotFoundError,
+  ConflictError,
+  UnprocessableEntityError,
+} from '@taskmeup/shared';
 import {
   parseMultipleTask,
   parseUserTasksPerWorkspace,
@@ -93,4 +99,14 @@ export async function updateTask(updatedTask: UpdateTask) {
   const isTaskUpdated = await updateTask_repo(updatedTask);
 
   return isTaskUpdated;
+}
+
+export async function completeTask(workspaceId: string, taskId: string) {
+  const affected = await completeTask_repo(workspaceId, taskId);
+  if (!affected) throw new NotFoundError('Task not found');
+}
+
+export async function deleteTask(workspaceId: string, taskId: string) {
+  const affected = await deleteTask_repo(workspaceId, taskId);
+  if (!affected) throw new NotFoundError('Task not found');
 }

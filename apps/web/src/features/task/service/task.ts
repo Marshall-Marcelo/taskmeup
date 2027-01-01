@@ -44,6 +44,24 @@ class TaskService extends ApiService {
     return data;
   }
 
+  async completeTask(
+    workspaceId: string,
+    taskId: string,
+  ): Promise<MessageResponse> {
+    return this.handleFetch(`/task/${workspaceId}/tasks/${taskId}/complete`, {
+      method: 'PATCH',
+    });
+  }
+
+  async deleteTask(
+    workspaceId: string,
+    taskId: string,
+  ): Promise<MessageResponse> {
+    return this.handleFetch(`/task/${workspaceId}/tasks/${taskId}`, {
+      method: 'DELETE',
+    });
+  }
+
   async updateTask(updatedTask: UpdateTask): Promise<MessageResponse> {
     const data: MessageResponse = await this.handleFetch(`/task/edit`, {
       method: 'PUT',

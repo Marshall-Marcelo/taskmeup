@@ -5,6 +5,8 @@ import {
   type UpdateTask,
 } from '@taskmeup/shared';
 import {
+  completeTask,
+  deleteTask,
   createNewTask,
   getTasksAssignedToUser,
   getTasksForWorkspace,
@@ -126,6 +128,34 @@ export async function updateTaskController(
     await updateTask(updatedTask);
 
     res.status(201).json({ message: 'Task updated successfully' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function completeTaskController(
+  req: Request<{ workspaceId: string; taskId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId, taskId } = req.params;
+    await completeTask(workspaceId, taskId);
+    res.status(200).json({ message: 'Task completed successfully' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteTaskController(
+  req: Request<{ workspaceId: string; taskId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { workspaceId, taskId } = req.params;
+    await deleteTask(workspaceId, taskId);
+    res.status(200).json({ message: 'Task deleted successfully' });
   } catch (error) {
     next(error);
   }

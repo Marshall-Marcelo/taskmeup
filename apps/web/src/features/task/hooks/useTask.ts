@@ -31,12 +31,34 @@ export function useGetAssignedTasks() {
   });
 }
 
+export function useTaskAction(workspaceId: string, taskId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: 'complete' | 'delete') =>
+      action === 'complete'
+        ? taskService.completeTask(workspaceId, taskId)
+        : taskService.deleteTask(workspaceId, taskId),
+    onSuccess: (_, action) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.task.list(workspaceId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.tasks() });
+      if (action === 'delete') {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.user.notifications(),
+        });
+      }
+    },
+  });
+}
+
 export function useUpdateSelectedTask(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (updatedTask: UpdateTask) =>
       taskService.updateTask(updatedTask),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.tasks() });
       queryClient.invalidateQueries({
         queryKey: queryKeys.task.list(workspaceId),
       });

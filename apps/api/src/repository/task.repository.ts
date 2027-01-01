@@ -1,6 +1,7 @@
 import { pool } from '../configs/db.js';
 import {
   ConflictError,
+  NotFoundError,
   type CreatedNotification,
   type NewTask,
   type Task_DB,
@@ -205,7 +206,7 @@ export async function updateTask(updatedTask: UpdateTask) {
   try {
     await client.query('BEGIN');
 
-    await client.query(
+    const result = await client.query(
       `UPDATE tasks
        SET task_name = $1, 
           task_description = $2, 
@@ -213,7 +214,7 @@ export async function updateTask(updatedTask: UpdateTask) {
           priority = $4, 
           due_date = $5,
           updated_at = NOW()
-       WHERE task_id = $6
+       WHERE task_id = $6 AND workspace_id = $7
       `,
       [
         updatedTask.taskName,
@@ -222,8 +223,11 @@ export async function updateTask(updatedTask: UpdateTask) {
         updatedTask.priority,
         updatedTask.dueDate,
         updatedTask.taskId,
+        updatedTask.workspaceId,
       ],
     );
+
+    if (!result.rowCount) throw new NotFoundError('Task not found');
 
     await client.query(
       `DELETE FROM task_assignments
@@ -257,4 +261,29 @@ export async function updateTask(updatedTask: UpdateTask) {
   } finally {
     client.release();
   }
+}
+
+export async function completeTask(workspaceId: string, taskId: string) {
+  const result = await pool.query(
+    `UPDATE tasks SET status = 'completed', updated_at = NOW()
+     WHERE workspace_id = $1 AND task_id = $2`,
+    [workspaceId, taskId],
+  );
+  return result.rowCount;
+}
+
+export async function deleteTask(workspaceId: string, taskId: string) {
+  const result = await pool.query(
+    `WITH deleted AS (
+       DELETE FROM tasks WHERE workspace_id = $1 AND task_id = $2
+       RETURNING task_id
+     ), removed_notifications AS (
+       DELETE FROM notifications
+       WHERE related_entity_type = 'task'
+         AND related_entity_id IN (SELECT task_id FROM deleted)
+     )
+     SELECT task_id FROM deleted`,
+    [workspaceId, taskId],
+  );
+  return result.rowCount;
 }
