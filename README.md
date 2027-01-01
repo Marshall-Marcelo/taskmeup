@@ -1,16 +1,29 @@
 # TaskMeUp
 
-TaskMeUp is a personal full-stack project for organizing team projects. Each workspace brings together tasks, notices, and a group chat. The **Assigned Tasks** page gives each person a view of their own work across workspaces.
+TaskMeUp brings tasks, announcements, and group chat together in shared workspaces. The **Assigned Tasks** page collects your work across projects so you can see what’s due without switching workspaces.
 
-Built for local development and portfolio demonstrations.
+I built TaskMeUp as a personal full-stack project for local development and portfolio demos.
+
+[Run locally](#run-locally) · [Try a two-account demo](#two-account-demo) · [Development commands](#development-commands) · [Troubleshooting](#troubleshooting)
 
 ## Features
 
-- **Workspaces** — Start with a personal workspace, create shared workspaces, invite teammates, and manage owner, moderator, and member roles.
-- **Tasks** — Assign multiple people, set priorities and due dates, and track work from to-do through review and completion. Owners and moderators can delete tasks.
-- **Notices** — Post workspace announcements that teammates can revisit outside the chat.
+- **Workspaces** — Registration creates a personal workspace. Create a shared workspace to invite teammates by email or user ID and manage their roles.
+- **Tasks** — Assign multiple people, set priorities and due dates, and track work through review. Completing a task moves it into the completed group while preserving its priority.
+- **Notices** — Keep announcements visible outside the chat, including in your personal workspace.
 - **Messaging** — Chat in a workspace or start a direct conversation. Recipients can accept, decline, or revisit a declined request.
 - **Notifications** — Receive live updates about invitations, task assignments, and message request decisions.
+
+### Shared workspace permissions
+
+| Action | Member | Moderator | Owner |
+| --- | :---: | :---: | :---: |
+| View notices and participate in group chat | ✓ | ✓ | ✓ |
+| Create, edit, and complete tasks | ✓ | ✓ | ✓ |
+| Delete tasks and post notices | — | ✓ | ✓ |
+| Send and cancel pending invitations | — | ✓ | ✓ |
+| Manage member roles and remove members | — | — | ✓ |
+| Rename or delete the shared workspace | — | — | ✓ |
 
 ## How it works
 
@@ -22,11 +35,16 @@ TaskMeUp uses a pnpm monorepo. The browser calls the Express API for data and us
 | [API](apps/api) | Authentication, workspace permissions, database operations, and real-time events | Express, PostgreSQL, Socket.IO, bcrypt, JWT |
 | [Shared](packages/shared) | Validation schemas, domain types, API responses, and socket event signatures | TypeScript, Zod |
 
-Both apps import `@taskmeup/shared`. Its build produces JavaScript for runtime validation and TypeScript declarations for type checking. The root development command builds it once, then watches for changes alongside the API and web app.
+Both apps import `@taskmeup/shared`. Its build produces JavaScript for runtime validation and TypeScript declarations for type checking. Edit [the shared source](packages/shared/src) and export new contracts from [index.ts](packages/shared/src/index.ts). The root development command builds shared first, then watches for changes alongside the API and web app.
+
+To follow a task from the browser to PostgreSQL, start with the [task hooks](apps/web/src/features/task/hooks/useTask.ts), then follow the [web service](apps/web/src/features/task/service/task.ts) into the [API routes](apps/api/src/route/task.route.ts), [controller](apps/api/src/controller/task.controller.ts), [service](apps/api/src/service/task.service.ts), and [repository](apps/api/src/repository/task.repository.ts).
 
 ## Run locally
 
 Use **Node.js 22.x**, **pnpm 12.21.0**, and **Docker with Docker Compose** for the PostgreSQL 18 setup below. Run all commands from the repository root.
+
+> [!IMPORTANT]
+> You also need `apps/api/database/taskmeup.sql` to initialize an empty database. If your checkout is missing this schema snapshot, obtain a copy from the project maintainer before starting. Docker Compose creates the database but does not create the application tables.
 
 ### 1. Install dependencies
 
@@ -73,7 +91,7 @@ VITE_API_URL=http://localhost:5000
 
 ### 3. Initialize PostgreSQL
 
-The setup requires the schema snapshot at `apps/api/database/taskmeup.sql`. Check that you have this file before continuing. The snapshot assigns table ownership to the `admin` role created by the Compose configuration above.
+The snapshot assigns table ownership to the `admin` role created by the [Compose configuration](apps/api/docker/compose.yaml) above. Start PostgreSQL and wait for it to accept connections.
 
 ```sh
 docker compose --env-file apps/api/docker/.env -f apps/api/docker/compose.yaml up -d postgres
@@ -87,7 +105,7 @@ docker cp apps/api/database/taskmeup.sql taskmeup_db:/tmp/taskmeup.sql
 docker exec taskmeup_db psql -X -v ON_ERROR_STOP=1 -U admin -d taskmeup -f /tmp/taskmeup.sql
 ```
 
-The database persists in a Docker volume. On later runs, start the container and skip the import.
+The database persists in a Docker volume. On later runs, use `docker start taskmeup_db` if the container is stopped, then skip the import.
 
 ### 4. Start the application
 
@@ -97,15 +115,14 @@ pnpm dev
 
 Open [TaskMeUp](http://localhost:5173) and register an account. Check [API health](http://localhost:5000/health) if the frontend cannot reach the server.
 
-If Vite selects a different port, free port `5173` or update `CLIENT_URL` to match the browser origin and restart the API.
-
-## Try the collaboration flow
+## Two-account demo
 
 1. Register two accounts in separate browser profiles so each keeps its own session.
-2. Create a shared workspace with the first account and invite the second by email. Invitations are available in non-primary workspaces.
-3. Accept the invitation with the second account. Assign it a task from the first account.
-4. Open **Assigned Tasks** in the second account, complete the task, and check the completed group in the workspace.
-5. Open the workspace chat in both profiles and send a message to see real-time delivery.
+2. As the first user, create a workspace called **Website launch**. Open **Members** and invite the second user by email.
+3. As the second user, open **Invites** and accept. As the owner, post a notice and assign **Review the homepage** to the new member.
+4. As the member, open **Assigned Tasks** and mark the task complete. Open the workspace’s **Tasks** tab and find it under **Completed Tasks**.
+5. Open the group conversation in both profiles and send a message. Watch it appear in the other profile without reloading.
+6. As the owner, open the completed task in the workspace and try the delete action. Cancel to keep the example, or confirm to remove it for everyone.
 
 ## Development commands
 
@@ -123,3 +140,23 @@ If Vite selects a different port, free port `5173` or update `CLIENT_URL` to mat
 | `pnpm --filter web lint` | Run ESLint on the web app |
 
 Stop the development servers with `Ctrl+C` before running the compiled API on the same port.
+
+## Verify changes
+
+Run both checks from the repository root, especially after changing shared types or schemas.
+
+```sh
+pnpm build
+pnpm --filter web lint
+```
+
+There is no automated test script yet. Use the [two-account demo](#two-account-demo) to check permissions and live updates. To check the compiled API, keep PostgreSQL running, run `pnpm start:api` after the build, and open [the health endpoint](http://localhost:5000/health).
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The API reports `EADDRINUSE` on port 5000 | Check for an earlier TaskMeUp session. Stop it in its original terminal before starting another API process. |
+| Vite switches to port 5174 | Free port 5173 or update `CLIENT_URL` to match the new browser origin and restart the API. |
+| Shared types or validation rules look stale | Check the shared watcher for errors. A failed compilation leaves the previous output in place. Fix the errors and run `pnpm build:shared` if the watcher is stopped. |
+| PostgreSQL reports a missing table | Check that `DATABASE_URL` points to the database where you imported the schema. The health endpoint alone does not verify the tables. |
